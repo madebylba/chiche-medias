@@ -12,7 +12,7 @@ svg{display:block}
 <svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
 <script>
 const BLANC='#FFFDF8';
-const T_FIN=25.0; window.DUREE_TOTALE=T_FIN;
+const T_FIN=26.0; window.DUREE_TOTALE=T_FIN;
 const outBack=x=>{ x=clamp(x); const c1=2.2,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
 const inOut=x=>{ x=clamp(x); return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2; };
 const pop=(t,a,d=0.28)=>outBack((t-a)/d);
@@ -85,7 +85,7 @@ const balance=(t,amp=1.2)=>Math.sin(t*1.6)*amp;
 
 // ---------- voix (prise 1) : 2 s de silence insérés après « traverse »
 const CUT=11.70, DECAL=2.0; const V=x=>x<CUT?x:x+DECAL;
-const MOTS=[["Chiche", 0.427, 0.48], ["que", 0.56, 0.64], ["la", 0.72, 0.8], ["compta", 0.88, 1.2], ["et", 1.24, 1.28], ["le", 1.32, 1.36], ["service", 1.44, 1.76], ["client", 1.92, 2.08], ["finissent", 2.16, 2.48], ["dans", 2.507, 2.56], ["la", 2.6, 2.64], ["même", 2.72, 2.8], ["équipe ?", 2.88, 3.76], ["Au", 3.84, 3.92], ["pot", 4, 4.08], ["de", 4.12, 4.16], ["Noël,", 4.24, 4.72], ["c'est", 4.8, 4.96], ["toujours", 5, 5.36], ["pareil.", 5.48, 6.08], ["La", 6.16, 6.24], ["compta", 6.28, 6.48], ["d'un", 6.56, 6.72], ["côté…", 6.76, 7.52], ["le", 7.56, 7.6], ["service", 7.76, 8.08], ["client", 8.16, 8.4], ["de", 8.48, 8.52], ["l'autre.", 8.56, 9.28], ["Et", 9.88, 10], ["personne", 10.08, 10.56], ["ne", 10.64, 10.72], ["traverse.", 10.76, 11.76], ["Un", 11.84, 11.92], ["jeu", 12, 12.16], ["sur", 12.24, 12.32], ["leurs", 12.4, 12.48], ["téléphones.", 12.56, 13.36], ["Des", 13.44, 13.52], ["équipes", 13.6, 13.84], ["mélangées.", 13.92, 14.76], ["Dix", 14.8, 14.88], ["minutes", 14.96, 15.2], ["plus", 15.28, 15.36], ["tard…", 15.44, 16], ["une", 16.08, 16.24], ["seule", 16.32, 16.48], ["équipe !", 16.72, 17.36], ["Alors…", 17.44, 18.16], ["chiche ?", 18.2, 18.88], ["Écris", 18.987, 19.28], ["MAQUETTE", 19.36, 19.92], ["en", 20, 20.08], ["commentaire.", 20.24, 20.88]];
+const MOTS=[["Chiche", 0.427, 0.48], ["que", 0.56, 0.64], ["la", 0.72, 0.8], ["compta", 0.88, 1.2], ["et", 1.24, 1.28], ["le", 1.32, 1.36], ["service", 1.44, 1.76], ["client", 1.92, 2.08], ["finissent", 2.16, 2.48], ["dans", 2.507, 2.56], ["la", 2.6, 2.64], ["même", 2.72, 2.8], ["équipe ?", 2.88, 3.76], ["Au", 3.84, 3.92], ["pot", 4, 4.08], ["de", 4.12, 4.16], ["Noël,", 4.24, 4.72], ["c'est", 4.8, 4.96], ["toujours", 5, 5.36], ["pareil.", 5.48, 6.08], ["La", 6.16, 6.24], ["compta", 6.28, 6.48], ["d'un", 6.56, 6.72], ["côté…", 6.76, 7.52], ["le", 7.56, 7.6], ["service", 7.76, 8.08], ["client", 8.16, 8.4], ["de", 8.48, 8.52], ["l'autre.", 8.56, 9.28], ["Et", 9.82, 9.98], ["chacun", 10.06, 10.46], ["reste", 10.62, 10.94], ["dans son coin.", 11.02, 11.66], ["Un", 11.84, 11.92], ["jeu", 12, 12.16], ["sur", 12.24, 12.32], ["leurs", 12.4, 12.48], ["téléphones.", 12.56, 13.36], ["Des", 13.44, 13.52], ["équipes", 13.6, 13.84], ["mélangées.", 13.92, 14.76], ["Dix", 14.8, 14.88], ["minutes", 14.96, 15.2], ["plus", 15.28, 15.36], ["tard…", 15.44, 16], ["une", 16.08, 16.24], ["seule", 16.32, 16.48], ["équipe !", 16.72, 17.36], ["Alors…", 17.44, 18.16], ["chiche ?", 18.2, 18.88], ["Écris", 18.987, 19.28], ["MAQUETTE", 19.36, 19.92], ["en", 20, 20.08], ["commentaire.", 20.24, 20.88]];
 const W_=MOTS.map(([m,a,b])=>[m,V(a),V(b)]);
 const PAGES=[[0,7],[8,12],[13,19],[20,23],[24,28],[29,32],[33,37],[38,40],[41,44],[45,47]];
 const CLES=new Set([3,6,7,11,12,14,15,16,23,28,30,34,40,41,42,46,47]);
@@ -98,7 +98,7 @@ function prepareSousTitres(){ const svg=document.getElementById('s'); const te=d
     const mots=[]; lignes.forEach((l,li)=>{ const tot=l.reduce((s,[,w])=>s+w,0)+esp*(l.length-1); let x=540-tot/2; l.forEach(([i,w])=>{ mots.push({i,x:x+w/2,y:300+li*LH}); x+=w+esp; }); });
     const debut=W_[i0][1]-0.08; const suiv=pi+1<PAGES.length?W_[PAGES[pi+1][0]][1]-0.08:99; let fin=Math.min(suiv, W_[i1][2]+0.7); if(pi===5) fin=CUT; if(pi===9) fin=19.40;
     return {debut,fin,mots}; }); }
-function sousTitres(t){ let o=''; for(const p of LAYOUT){ if(t<p.debut||t>=p.fin) continue;
+function sousTitres(t){ let o=''; for(const [pi,p] of LAYOUT.entries()){ if(t<p.debut||t>=p.fin||pi===5) continue;
     for(const {i,x,y} of p.mots){ const a=W_[i][1]-0.04; if(t<a) continue; const cle=CLES.has(i); const u=(t-a)/(cle?0.22:0.16);
       const k=cle? outBack(u)*0.55+0.45 : outBack(u)*0.25+0.75; const rot=cle? (1-clamp(u))*-8 : 0; const parle=t<W_[i][2]+0.05;
       const coul=cle?ACC:INK; o+=`<text transform="translate(${x} ${y}) rotate(${rot}) scale(${k*(parle?1.05:1)})" text-anchor="middle" font-family="${F1}" font-weight="800" font-size="${FS}" letter-spacing="-1.5" fill="${coul}" opacity="${clamp((t-a)/0.08)}">${W_[i][0]}</text>`; } }
@@ -153,9 +153,9 @@ window.renderFrame = async function(t){ TT=t;
     const k=pop(t,9.36);
     o+=carte(250,800,300,300,k,`${calculette(0,-62,0.9,NUIT,BLANC)}${bonhomme(0,110,EQA,1.2)}`,BLANC,0,true);
     o+=carte(830,800,300,300,k,`${casque(0,-70,1.0,NUIT,EQB_L)}${bonhomme(0,110,EQB,1.2)}`,BLANC,0,true);
-    const l=seg(t,10.0,10.7); if(l>0) o+=`<path d="M 420 800 L ${420+240*l} 800" stroke="${NUIT}" stroke-width="10" stroke-dasharray="26 18" stroke-linecap="round"/>`;
-    const kx=pop(t,10.76); if(kx>0) o+=`<g transform="translate(540 800) scale(${kx})"><path d="M -70 -70 L 70 70 M 70 -70 L -70 70" stroke="${NUIT}" stroke-width="44" stroke-linecap="round"/><path d="M -70 -70 L 70 70 M 70 -70 L -70 70" stroke="${CORAIL}" stroke-width="28" stroke-linecap="round"/></g>`;
-    o+=grosTexte(540,1100,pop(t,11.0),[['CHACUN',NUIT]],100); o+=grosTexte(540,1205,pop(t,11.1),[['DANS SON',NUIT],['COIN',CORAIL]],100);
+    const l=seg(t,9.95,10.5); if(l>0) o+=`<path d="M 420 800 L ${420+240*l} 800" stroke="${NUIT}" stroke-width="10" stroke-dasharray="26 18" stroke-linecap="round"/>`;
+    const kx=pop(t,10.6); if(kx>0) o+=`<g transform="translate(540 800) scale(${kx})"><path d="M -70 -70 L 70 70 M 70 -70 L -70 70" stroke="${NUIT}" stroke-width="44" stroke-linecap="round"/><path d="M -70 -70 L 70 70 M 70 -70 L -70 70" stroke="${CORAIL}" stroke-width="28" stroke-linecap="round"/></g>`;
+    o+=grosTexte(540,1100,pop(t,10.06),[['CHACUN',NUIT]],100); o+=grosTexte(540,1205,pop(t,11.02),[['DANS SON',NUIT],['COIN',CORAIL]],100);
     o+=avatar(540,1945,pop(t,9.45,0.35),4,balance(t,0.8),680,t);
   }
   // 5. chiche surgit : « Chiche ? »
@@ -208,6 +208,7 @@ window.renderFrame = async function(t){ TT=t;
     const kl=pop(t,23.1,0.4); if(kl>0.01){ const LW=760, LH_=LW*709/2443; o+=`<g transform="translate(540 540) scale(${kl})"><image href="poses/logo-corail.png" x="${-LW/2}" y="${-LH_/2}" width="${LW}" height="${LH_}"/></g>`; }
     const kb=pop(t,20.95); if(kb>0){ const v1=t>=20.95, v2=t>=21.34, v3=t>=21.98; const sb=v2&&t<21.7?1+Math.sin(seg(t,21.34,21.7)*Math.PI)*0.12:1;
       o+=`<g transform="translate(540 800) scale(${kb})"><rect x="-460" y="-70" width="920" height="140" rx="70" fill="${CREME}" transform="translate(10 10)"/><rect x="-460" y="-70" width="920" height="140" rx="70" fill="${NUIT}" stroke="${NUIT}" stroke-width="7"/><rect x="-440" y="-60" width="880" height="56" rx="28" fill="url(#reflet)"/><text x="0" y="22" text-anchor="middle" font-family="${F1}" font-weight="800" font-size="56" fill="${BLANC}"><tspan opacity="${v1?1:0}">Écris </tspan><tspan fill="${CORAIL}" opacity="${v2?1:0}" font-size="${56*sb}">MAQUETTE</tspan><tspan opacity="${v3?1:0}"> en commentaire</tspan></text></g>`; }
+    const kr=pop(t,22.2,0.35); if(kr>0.01) o+=`<g transform="translate(540 935) scale(${kr})" font-family="${F2}" font-weight="700" font-size="42" fill="${NUIT}" text-anchor="middle"><text y="0">Je t'envoie la démo du jeu, puis ta maquette</text><text y="56">à tes couleurs, <tspan fill="${CREME}" font-family="${F1}" font-weight="800">offerte</tspan>, sous 48 h.</text></g>`;
     o+=chicheImg(820,1900,pop(t,19.6),'pointe',balance(t,2),720);
     o+=avatar(330,1950,pop(t,19.5,0.35),8,balance(t),560,t);
   }

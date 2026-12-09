@@ -1,7 +1,7 @@
 # voix (prise 1, +2 s de silence après « traverse ») + bruitages discrets faits en code
 import sys, wave, numpy as np
 SR=44100; voix_wav, sortie = sys.argv[1], sys.argv[2]
-DUREE=25.0; CUT=11.70; DECAL=2.0
+DUREE=26.0; CUT=11.70; DECAL=2.0
 w=wave.open(voix_wav); v=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768
 c=int(CUT*SR); voix=np.concatenate([v[:c], np.zeros(int(DECAL*SR),np.float32), v[c:]])
 piste=np.zeros(int(DUREE*SR),np.float32); piste[:len(voix)]+=voix
@@ -37,16 +37,16 @@ def boing():
 # scènes
 for t in [3.80,6.12,9.32,11.70,13.80,16.80,18.00,19.40]: place(t-0.08,whoosh(),0.10)
 for t in [0.85,1.42,3.86,4.05,6.28,7.76,9.36,12.25,13.86,17.2,20.95]: place(t,pop(),0.16)
-place(2.85,pop(1100,380,0.11),0.2); place(8.56,pop(700,240,0.12),0.2); place(11.0,pop(700,240,0.12),0.16)
+place(2.85,pop(1100,380,0.11),0.2); place(8.56,pop(700,240,0.12),0.2); place(10.06,pop(700,240,0.12),0.16); place(11.02,pop(700,240,0.12),0.16)
 for j in range(4): place(14.2+j*0.12,pop(1400,700,0.05),0.08)
 for t in [0.2,3.95,6.2,9.45,12.75,13.95,18.05,19.5]: place(t,pop(520,200,0.12),0.10)
-place(10.76,non(),0.10)
+place(10.6,non(),0.10)
 place(11.80,boing(),0.16); place(11.82,scintille(0.7,10),0.10)
 place(15.9,whoosh(0.5),0.10)
 for i in range(9): place(16.9+i*0.125,tic(2600 if i%2 else 2000),0.10)
 place(18.62,ding(),0.13); place(18.64,scintille(0.9,14),0.07)
 place(20.2,scintille(0.5,7),0.08); place(21.34,pop(1300,500,0.12),0.18)
-place(23.1,ding(1568,1.2),0.10); place(23.12,scintille(0.8,12),0.07)  # logo du Kit Noël
+place(22.2,pop(),0.12); place(23.1,ding(1568,1.2),0.10); place(23.12,scintille(0.8,12),0.07)  # logo du Kit Noël
 # « Chiche ? » de chiche (voix Philippine, ElevenLabs) : 2e partie du fichier (1,25-2,15 s), calée sur la bulle à 12,25 s
 if len(sys.argv)>3:
     wc=wave.open(sys.argv[3]); ch=np.frombuffer(wc.readframes(wc.getnframes()),np.int16).astype(np.float32)/32768
