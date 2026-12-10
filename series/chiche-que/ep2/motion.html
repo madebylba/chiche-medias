@@ -1,0 +1,288 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family:"Bricolage Grotesque"; src:url(kit/bricolage-grotesque.woff) format("woff"); font-weight:700 800; }
+@font-face { font-family:"DM Sans"; src:url(kit/dm-sans.woff) format("woff"); font-weight:400 700; }
+html,body{margin:0;background:#FBF5EC;overflow:hidden}
+svg{display:block}
+</style>
+<script src="timeline.js"></script>
+<script src="personnages2d.js"></script>
+</head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const BLANC='#FFFDF8';
+const T_FIN=26.8; window.DUREE_TOTALE=T_FIN;
+const outBack=x=>{ x=clamp(x); const c1=2.2,c3=c1+1; return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2); };
+const inOut=x=>{ x=clamp(x); return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2; };
+const pop=(t,a,d=0.28)=>outBack((t-a)/d);
+const F1="'Bricolage Grotesque',sans-serif", F2="'DM Sans',sans-serif";
+let INK, ACC, OMBRE;
+const THEMES={ nuit:{fond:'#1E1633', ink:'#FBF5EC', acc:'#FF6B4A', ombre:'#FF6B4A'}, corail:{fond:'#FF6B4A', ink:'#1E1633', acc:'#FBF5EC', ombre:'#1E1633'}, creme:{fond:'#FBF5EC', ink:'#1E1633', acc:'#FF6B4A', ombre:'#1E1633'} };
+const rnd=s=>{let x=Math.sin(s*999.13)*43758.5453;return x-Math.floor(x);};
+function fond(nom,t){ const th=THEMES[nom]; INK=th.ink; ACC=th.acc; OMBRE=th.ombre; let o=`<rect width="1080" height="1920" fill="${th.fond}"/>`;
+  if(nom==='nuit'){ o+=`<rect width="1080" height="1920" fill="url(#lueur)"/>`; for(let i=0;i<46;i++){ const x=rnd(i)*1080, y=(rnd(i+9)*1920 + t*(14+rnd(i+3)*20))%1920, r=2+rnd(i+5)*5, a=0.35+0.45*Math.sin(t*2+i); o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#FFC93C" opacity="${a}" filter="url(#flou)"/>`; }
+    for(let i=0;i<7;i++){ const x=60+rnd(i+40)*960, y=120+rnd(i+41)*1650, k=0.6+0.5*Math.sin(t*2.5+i*1.7); o+=`<path transform="translate(${x} ${y}) scale(${k})" d="M 0 -22 Q 3 -3 22 0 Q 3 3 0 22 Q -3 3 -22 0 Q -3 -3 0 -22 Z" fill="#FFE7A8"/>`; } }
+  if(nom==='corail'){ for(let i=0;i<30;i++){ const x=rnd(i+60)*1080, y=(rnd(i+61)*1920 + t*(30+rnd(i+62)*30))%1920; o+=`<circle cx="${x}" cy="${y}" r="${3+rnd(i+63)*4}" fill="#FBF5EC" opacity=".5"/>`; } }
+  if(nom==='creme'){ for(let i=0;i<9;i++){ const x=60+rnd(i+80)*960, y=140+rnd(i+81)*1640, k=0.7+0.3*Math.sin(t*2+i); o+=`<path transform="translate(${x} ${y}) scale(${k})" d="M 0 -18 Q 2.5 -2.5 18 0 Q 2.5 2.5 0 18 Q -2.5 2.5 -18 0 Q -2.5 -2.5 0 -18 Z" fill="#FFC93C" opacity=".8"/>`; } }
+  return o; }
+
+const DEFS=`<defs><radialGradient id="lueur" cx="50%" cy="108%" r="75%"><stop offset="0" stop-color="#FF6B4A" stop-opacity=".55"/><stop offset=".55" stop-color="#FF6B4A" stop-opacity=".12"/><stop offset="1" stop-color="#FF6B4A" stop-opacity="0"/></radialGradient><filter id="flou"><feGaussianBlur stdDeviation="2"/></filter>
+<pattern id="grille" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M 36 0 L 0 0 0 36" fill="none" stroke="#E6DCCB" stroke-width="1.6"/></pattern>
+<filter id="sticker" x="-15%" y="-15%" width="130%" height="130%">
+  <feMorphology in="SourceAlpha" operator="dilate" radius="14" result="d"/><feFlood flood-color="#FFFFFF"/><feComposite in2="d" operator="in" result="blanc"/>
+  <feMorphology in="SourceAlpha" operator="dilate" radius="18" result="d2"/><feFlood flood-color="${NUIT}"/><feComposite in2="d2" operator="in" result="trait"/>
+  <feOffset in="trait" dx="10" dy="12" result="ombre"/>
+  <feMerge><feMergeNode in="ombre"/><feMergeNode in="trait"/><feMergeNode in="blanc"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="flou" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+<linearGradient id="creux" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E1633" stop-opacity="0"/><stop offset="1" stop-color="#1E1633" stop-opacity=".07"/></linearGradient>
+<linearGradient id="reflet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".22"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+</defs>`;
+
+// ---------- briques graphiques (contour nuit + ombre décalée + ombre douce pour la profondeur)
+const EQA=NUIT, EQA_L='#4A3D6E', EQB=CORAIL, EQB_L='#FF9A80'; // équipe compta (nuit) / service client (corail)
+function carte(x,y,w,h,k,inner='',fond=BLANC,rot=0,neigeTop=false){ if(k<=0.01) return '';
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect x="${-w/2+4}" y="${-h/2+26}" width="${w}" height="${h}" rx="14" fill="${NUIT}" opacity=".22" filter="url(#flou)"/><rect x="${-w/2+12}" y="${-h/2+12}" width="${w}" height="${h}" rx="14" fill="${OMBRE}"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" fill="${fond}" stroke="${NUIT}" stroke-width="7"/>${fond===BLANC?`<rect x="${-w/2+6}" y="${h/2-46}" width="${w-12}" height="40" rx="10" fill="url(#creux)"/>`:''}${inner}${neigeTop?neige(0,-h/2,w):''}</g>`; }
+// neige posée sur un bord : douce, irrégulière, ombrée bleu-gris (pas de glaçage)
+let TT=0;
+function neige(cx,cy,w){ let x=cx-w/2-12, d=`M ${x} ${cy+10}`, i=0; const fin=cx+w/2+12;
+  d+=` C ${x-6} ${cy+2} ${x} ${cy-6} ${x+10} ${cy-5}`; x+=10;
+  while(x<fin-12){ const pw=Math.min(fin-12-x, 24+rnd(i*5.3+w)*70), hb=4+rnd(i*2.7+w)*9, x2=x+pw; d+=` C ${x+pw*0.2} ${cy-hb} ${x+pw*0.75} ${cy-hb*(0.7+rnd(i+w)*0.5)} ${x2} ${cy-2-rnd(i*1.3+w)*4}`; x=x2; i++; }
+  d+=` C ${fin} ${cy-6} ${fin+6} ${cy+2} ${fin} ${cy+9} C ${cx+w*0.2} ${cy+13} ${cx-w*0.3} ${cy+5} ${cx-w/2-12} ${cy+10} Z`;
+  let fl=''; for(let j=0;j<4;j++){ const p=((TT*0.35+rnd(j*3+w))%1); fl+=`<circle cx="${cx-w/2+30+rnd(j*7+w)*(w-60)+Math.sin(TT*2+j)*8}" cy="${cy-110+p*104}" r="${3+rnd(j+w)*2.5}" fill="#FFFFFF" stroke="#A9B4C8" stroke-width="2" opacity="${Math.min(1,(1-p)*4)}"/>`; }
+  return `${fl}<path d="${d}" fill="#D3DBE8" transform="translate(1 5)"/><path d="${d}" fill="#FFFFFF" stroke="${NUIT}" stroke-width="4.5" stroke-linejoin="round"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${cx-w/2+20+rnd(i+w)*(w-40)}" cy="${cy-1+rnd(i+w+5)*4}" r="${1.5+rnd(i+9)*2}" fill="#E4EAF3"/>`).join('')}`; }
+function etiquette(x,y,k,txt,fond=CORAIL,coul=BLANC,fs=40){ if(k<=0.01) return ''; const w=txt.length*fs*0.62+56, h=fs*1.6;
+  return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="${-w/2+8}" y="${-h/2+8}" width="${w}" height="${h}" rx="${h/2}" fill="${OMBRE}"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="${fond}" stroke="${NUIT}" stroke-width="6"/><text x="0" y="${fs*0.36}" text-anchor="middle" font-family="${F1}" font-weight="800" font-size="${fs}" fill="${coul}" letter-spacing="1">${txt}</text></g>`; }
+function grosTexte(x,y,k,parts,fs=120){ if(k<=0.01) return ''; // parts: [[mot, couleur], ...]
+  return `<g transform="translate(${x} ${y}) scale(${k})"><text x="0" y="0" text-anchor="middle" font-family="${F1}" font-weight="800" font-size="${fs}" letter-spacing="-3">${parts.map(([m,c])=>`<tspan fill="${c===NUIT?INK:(c===CORAIL?ACC:c)}">${m}</tspan>`).join(' ')}</text></g>`; }
+function fenetre(x,y,w,h,k,inner){ return carte(x,y,w,h,k,`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="56" rx="14" fill="${CREME}" stroke="${NUIT}" stroke-width="7"/>${[0,1,2].map(i=>`<circle cx="${-w/2+34+i*32}" cy="${-h/2+28}" r="9" fill="${i===0?CORAIL:(i===1?EQB_L:BLANC)}" stroke="${NUIT}" stroke-width="3.5"/>`).join('')}${inner}`,BLANC,0,true); }
+// pictos des deux équipes
+function calculette(x,y,s=1,c=NUIT,f=BLANC){ return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-30" y="-40" width="60" height="80" rx="10" fill="${f}" stroke="${c}" stroke-width="6"/><rect x="-19" y="-29" width="38" height="18" rx="3" fill="${c}"/>${[0,1,2].map(r=>[0,1,2].map(q=>`<circle cx="${-15+q*15}" cy="${5+r*13}" r="4.5" fill="${c}"/>`).join('')).join('')}</g>`; }
+function casque(x,y,s=1,c=NUIT,f=BLANC){ return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M -30 8 L -30 -2 A 30 30 0 0 1 30 -2 L 30 8" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><rect x="-40" y="-2" width="20" height="32" rx="8" fill="${f}" stroke="${c}" stroke-width="6"/><rect x="20" y="-2" width="20" height="32" rx="8" fill="${f}" stroke="${c}" stroke-width="6"/><path d="M 30 30 Q 28 44 8 44" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="4" cy="44" r="6" fill="${c}"/></g>`; }
+function etoile(x,y,s=1,f=CORAIL){ return `<path transform="translate(${x} ${y}) scale(${s})" d="M 0 -30 L 8.8 -12 L 28.5 -9.3 L 14.3 4.6 L 17.6 24.3 L 0 15 L -17.6 24.3 L -14.3 4.6 L -28.5 -9.3 L -8.8 -12 Z" fill="${f}" stroke="${NUIT}" stroke-width="5" stroke-linejoin="round"/>`; }
+function flocon(x,y,s=1,c=NUIT){ return `<g transform="translate(${x} ${y}) scale(${s})" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none">${[0,60,120].map(a=>`<path transform="rotate(${a})" d="M 0 -28 L 0 28 M -9 -22 L 0 -14 L 9 -22 M -9 22 L 0 14 L 9 22"/>`).join('')}</g>`; }
+function sapin(x,y,s=1,t=0){ return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-9" y="38" width="18" height="20" rx="3" fill="${NUIT}"/><path d="M 0 -70 L 34 -22 L 18 -22 L 48 20 L 28 20 L 58 50 L -58 50 L -28 20 L -48 20 L -18 -22 L -34 -22 Z" fill="${NUIT}" stroke="${NUIT}" stroke-width="5" stroke-linejoin="round"/><path d="M -30 -6 Q 0 8 30 -8 M -42 30 Q 0 44 44 28" stroke="${CREME}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>${[[-14,-30],[16,-4],[-22,14],[26,38],[-34,40],[4,24]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="6.5" fill="${i%2?CORAIL:CREME}" opacity="${0.75+0.25*Math.sin(t*5+i*1.9)}"/>`).join('')}${etoile(0,-72,0.62,CORAIL)}</g>`; }
+function guirlande(x0,x1,y,t,creux=26){ let o=`<path d="M ${x0} ${y} Q ${(x0+x1)/2} ${y+creux*2} ${x1} ${y}" fill="none" stroke="${NUIT}" stroke-width="4"/>`; const n=Math.round((x1-x0)/46);
+  for(let i=1;i<n;i++){ const u=i/n, x=x0+(x1-x0)*u, yy=y+creux*2*2*u*(1-u); const on=Math.sin(t*6+i*2.1)>-0.2; o+=`<ellipse cx="${x}" cy="${yy+11}" rx="7" ry="10" fill="${i%2?CORAIL:CREME}" stroke="${NUIT}" stroke-width="3" opacity="${on?1:0.55}"/>${on?`<circle cx="${x}" cy="${yy+11}" r="16" fill="${i%2?CORAIL:'#FFF3D6'}" opacity=".28"/>`:''}`; }
+  return o; }
+
+// petites personnes (icônes), avec modelé doux et bonnet de Noël en option
+function bonhomme(x,y,c,k=1,bonnet=false,trait=NUIT){ const l = c===EQA?EQA_L:(c===EQB?EQB_L:'#FFFFFF');
+  return `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="4" rx="40" ry="7" fill="${NUIT}" opacity=".15"/><path d="M -38 0 Q -38 -34 0 -34 Q 38 -34 38 0 Z" fill="${c}" stroke="${trait}" stroke-width="6" stroke-linejoin="round"/><path d="M -24 -10 Q -22 -26 -6 -28" stroke="${l}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="0" cy="-58" r="24" fill="${c}" stroke="${trait}" stroke-width="6"/><circle cx="-8" cy="-66" r="7" fill="${l}" opacity=".9"/>${bonnet?`<path d="M -24 -66 Q -18 -100 14 -96 Q 30 -92 34 -74 L 24 -70 Q 4 -78 -24 -66 Z" fill="${CORAIL}" stroke="${NUIT}" stroke-width="5" stroke-linejoin="round"/><rect x="-27" y="-72" width="52" height="13" rx="6.5" fill="#FFFFFF" stroke="${NUIT}" stroke-width="4"/><circle cx="34" cy="-74" r="8" fill="#FFFFFF" stroke="${NUIT}" stroke-width="4"/>`:''}</g>`; }
+
+// ---------- stickers : l'avatar de Ludmila (8 poses en buste, détourées) et chiche
+const POSES={1:[679,781],2:[625,770],3:[588,781],4:[848,765],5:[1068,784],6:[634,755],7:[615,769],8:[577,784]};
+function avatar(x,y,k,n,rot=0,larg=600,t=0){ if(k<=0.01) return ''; const [W,H]=POSES[n]; const h=larg*H/W;
+  const resp=1+Math.sin(t*2.4)*0.008; const omb = OMBRE===CORAIL ? 'corail' : 'nuit';
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k} ${k*resp})"><image href="poses/ombre${n}-${omb}.png" x="${-larg/2+12}" y="${-h+14}" width="${larg}" height="${h}"/><image href="poses/pose${n}.png" x="${-larg/2}" y="${-h}" width="${larg}" height="${h}"/></g>`; }
+function chicheSt(x,y,k,st,rot=8,sx=1,sy=1){ if(k<=0.01) return '';
+  return `<g transform="translate(${x} ${y}) scale(${k*sx} ${k*sy})" filter="url(#sticker)"><ellipse cx="-37" cy="-88" rx="88" ry="88" fill="${NUIT}"/><g transform="translate(0 -380) rotate(${rot})">${svgChiche(st)}</g></g>`; }
+const CHP={'defi':[596,1224],'surgit':[761,1224],'joie':[750,1224],'pointe':[534,1225]};
+function chicheImg(x,y,k,nom,rot=0,h=700,sx=1,sy=1){ if(k<=0.01) return ''; const [W,H]=CHP[nom]; const larg=h*W/H; const omb = OMBRE===CORAIL ? 'corail' : 'nuit';
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k*sx} ${k*sy})"><image href="poses/ombre-chiche-${nom}-${omb}.png" x="${-larg/2+12}" y="${-h+14}" width="${larg}" height="${h}"/><image href="poses/chiche-${nom}.png" x="${-larg/2}" y="${-h}" width="${larg}" height="${h}"/></g>`; }
+const CH={cPointe:0,cBrasHaut:0,cPointeToi:0,cExpr:'malice',cRegardGauche:0,cTourne:0};
+const balance=(t,amp=1.2)=>Math.sin(t*1.6)*amp;
+
+// ---------- voix (prise 1) : 2 s de silence insérés après « traverse »
+// ---------- voix (épisode 2, prise unique) : 2 s de silence insérés après « bout. » pour chiche
+const CUT=9.40, DECAL=2.0; const V=x=>x<CUT?x:x+DECAL;
+const MOTS=[["Chiche", 0, 0.32], ["que", 0.36, 0.4], ["tes", 0.48, 0.64], ["invités", 0.72, 1.04], ["se", 1.12, 1.2], ["parlent", 1.28, 1.44], ["avant", 1.52, 1.68], ["le", 1.72, 1.76], ["dessert ?", 1.84, 2.667], ["Au", 2.693, 2.72], ["réveillon,", 2.8, 3.52], ["la", 3.6, 3.68], ["table", 3.76, 4], ["est", 4.08, 4.16], ["belle.", 4.24, 4.88], ["Ta", 4.96, 5.04], ["famille", 5.12, 5.36], ["d'un", 5.4, 5.52], ["côté…", 5.6, 6.4], ["tes", 6.48, 6.56], ["amis", 6.64, 6.8], ["de", 6.88, 6.96], ["l'autre.", 7.04, 7.68], ["Et", 7.76, 7.84], ["chacun", 7.92, 8.32], ["reste", 8.44, 8.56], ["à", 8.6, 8.64], ["son", 8.72, 8.88], ["bout.", 9, 9.52], ["Un", 9.6, 9.68], ["jeu", 9.76, 9.92], ["sur", 10, 10.08], ["leurs", 10.16, 10.24], ["téléphones.", 10.32, 11.2], ["Un", 11.28, 11.36], ["défi", 11.44, 11.6], ["réussi,", 11.68, 12.4], ["une", 12.52, 12.64], ["boule", 12.667, 12.88], ["s'allume.", 12.92, 13.76], ["Avant", 13.84, 14.16], ["même", 14.28, 14.4], ["le", 14.48, 14.56], ["dessert…", 14.68, 15.44], ["une", 15.6, 15.76], ["seule", 15.84, 16.08], ["grande", 16.12, 16.4], ["tablée !", 16.52, 17.28], ["Alors…", 17.36, 17.92], ["chiche ?", 17.96, 18.773], ["Écris", 18.827, 19.12], ["FÊTE", 19.2, 19.52], ["en", 19.6, 19.68], ["commentaire.", 19.76, 20.64], ["Je", 20.72, 20.8], ["t'envoie", 20.84, 21.12], ["la", 21.2, 21.28], ["démo", 21.36, 21.52], ["à", 21.6, 21.68], ["tester", 21.84, 22], ["avant", 22.04, 22.24], ["ta", 22.32, 22.4], ["soirée.", 22.44, 23.04]];
+const W_=MOTS.map(([m,a,b])=>[m,V(a),V(b)]);
+const PAGES=[[0,8],[9,14],[15,18],[19,22],[23,28],[29,33],[34,39],[40,43],[44,47]];
+const CLES=new Set([3,8,10,14,16,20,24,28,30,35,38,39,43,45,47]);
+const FS=86, LH=100, MAXW=960;
+let LAYOUT=null;
+function prepareSousTitres(){ const svg=document.getElementById('s'); const te=document.createElementNS('http://www.w3.org/2000/svg','text'); te.setAttribute('font-family',F1); te.setAttribute('font-weight','800'); te.setAttribute('font-size',FS); svg.appendChild(te);
+  const c={measureText:x=>{ te.textContent=x; return {width:te.getComputedTextLength()}; }}; const esp=FS*0.3;
+  LAYOUT=PAGES.map(([i0,i1],pi)=>{ const lignes=[[]]; let lw=0;
+    for(let i=i0;i<=i1;i++){ const w=c.measureText(W_[i][0]).width; if(lw+w>MAXW && lignes[lignes.length-1].length){ lignes.push([]); lw=0; } lignes[lignes.length-1].push([i,w]); lw+=w+esp; }
+    const mots=[]; lignes.forEach((l,li)=>{ const tot=l.reduce((s,[,w])=>s+w,0)+esp*(l.length-1); let x=540-tot/2; l.forEach(([i,w])=>{ mots.push({i,x:x+w/2,y:300+li*LH}); x+=w+esp; }); });
+    const debut=W_[i0][1]-0.08; const suiv=pi+1<PAGES.length?W_[PAGES[pi+1][0]][1]-0.08:99; let fin=Math.min(suiv, W_[i1][2]+0.7); if(pi===4) fin=CUT; if(pi===8) fin=19.30;
+    return {debut,fin,mots}; }); }
+function sousTitres(t){ let o=''; for(const [pi,p] of LAYOUT.entries()){ if(t<p.debut||t>=p.fin||pi===4) continue;
+    for(const {i,x,y} of p.mots){ const a=W_[i][1]-0.04; if(t<a) continue; const cle=CLES.has(i); const u=(t-a)/(cle?0.22:0.16);
+      const k=cle? outBack(u)*0.55+0.45 : outBack(u)*0.25+0.75; const rot=cle? (1-clamp(u))*-8 : 0; const parle=t<W_[i][2]+0.05;
+      const coul=cle?ACC:INK; o+=`<text transform="translate(${x} ${y}) rotate(${rot}) scale(${k*(parle?1.05:1)})" text-anchor="middle" font-family="${F1}" font-weight="800" font-size="${FS}" letter-spacing="-1.5" fill="${coul}" opacity="${clamp((t-a)/0.08)}">${W_[i][0]}</text>`; } }
+  return o; }
+
+// ---------- scènes (temps vidéo)
+const SCENES=[[0,'nuit'],[2.66,'creme'],[4.90,'corail'],[7.70,'creme'],[9.40,'nuit'],[11.50,'corail'],[15.78,'creme'],[17.55,'nuit'],[19.30,'corail']];
+const FONDS={nuit:'#1E1633',corail:'#FF6B4A',creme:'#FBF5EC'};
+function sceneDe(t){ let k=0; for(let i=0;i<SCENES.length;i++) if(t>=SCENES[i][0]) k=i; return k; }
+function bulle(x,y,k,txt){ if(k<=0.01) return ''; return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-300" y="-110" width="600" height="200" rx="40" fill="${ACC}" transform="translate(12 12)"/><rect x="-300" y="-110" width="600" height="200" rx="40" fill="${BLANC}" stroke="${NUIT}" stroke-width="8"/><path d="M -60 88 L -20 170 L 40 88" fill="${BLANC}" stroke="${NUIT}" stroke-width="8" stroke-linejoin="round"/><rect x="-70" y="80" width="120" height="14" fill="${BLANC}"/><text x="0" y="30" text-anchor="middle" font-family="${F1}" font-weight="800" font-size="110" fill="${NUIT}">${txt}</text></g>`; }
+
+// ---------- épisode 2 : les invités du réveillon (couleurs chiche! seulement)
+const PEAU2=CREME;
+// un invité en buste. type : 'f' famille (bonnet nuit), 'a' amis (écharpe corail), 'm' mamie (famille + lunettes)
+function invite(x,y,k,type,o={}){ if(k<=0.01) return ''; const tr=o.trait||NUIT; const fam=type!=='a';
+  const corps=fam?EQA_L:BLANC; const rire=o.rire||0;
+  let s=`<g transform="translate(${x} ${y}) scale(${k}) rotate(${o.rot||0})"><ellipse cx="0" cy="4" rx="44" ry="8" fill="${NUIT}" opacity=".15"/>`;
+  s+=`<path d="M -42 0 Q -42 -40 0 -40 Q 42 -40 42 0 Z" fill="${corps}" stroke="${tr}" stroke-width="6" stroke-linejoin="round"/>`;
+  s+=`<circle cx="0" cy="-66" r="27" fill="${PEAU2}" stroke="${tr}" stroke-width="6"/>`;
+  // yeux et bouche
+  const r=o.regard||0;
+  s+=`<circle cx="${-9+r}" cy="-69" r="3.6" fill="${NUIT}"/><circle cx="${9+r}" cy="-69" r="3.6" fill="${NUIT}"/>`;
+  s+= rire>0.5 ? `<path d="M ${-10+r} -58 Q ${r} -44 ${10+r} -58 Z" fill="${NUIT}"/>` : `<path d="M ${-8+r} -56 Q ${r} ${-50+(o.moue?-6:0)} ${8+r} -56" stroke="${NUIT}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  if(type==='m') s+=`<circle cx="-10" cy="-69" r="9" fill="none" stroke="${NUIT}" stroke-width="3.5"/><circle cx="10" cy="-69" r="9" fill="none" stroke="${NUIT}" stroke-width="3.5"/><path d="M -1 -69 L 1 -69" stroke="${NUIT}" stroke-width="3.5"/><path d="M -24 -86 Q 0 -100 24 -86" stroke="${BLANC}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  if(fam){ // bonnet de Noël nuit, bord et pompon blancs
+    s+=`<path d="M -27 -80 Q -22 -118 10 -116 Q 34 -112 40 -92 L 30 -88 Q 8 -96 -27 -80 Z" fill="${NUIT}" stroke="${tr}" stroke-width="5" stroke-linejoin="round"/>`;
+    s+=`<rect x="-31" y="-90" width="62" height="16" rx="8" fill="${BLANC}" stroke="${tr}" stroke-width="4"/><circle cx="42" cy="-90" r="10" fill="${BLANC}" stroke="${tr}" stroke-width="4"/>`;
+  } else { // écharpe corail
+    s+=`<path d="M -28 -40 Q 0 -30 28 -40 L 28 -30 Q 0 -20 -28 -30 Z" fill="${CORAIL}" stroke="${tr}" stroke-width="5" stroke-linejoin="round"/><path d="M 10 -30 L 22 -6 L 8 -2 L 0 -28 Z" fill="${CORAIL}" stroke="${tr}" stroke-width="5" stroke-linejoin="round"/>`;
+    s+=`<path d="M -24 -78 Q -20 -98 0 -96 Q 22 -98 26 -78" stroke="${NUIT}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  }
+  return s+`</g>`; }
+// verre d'eau et tasse de chocolat
+const verre=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M -11 -40 L 11 -40 L 8 0 L -8 0 Z" fill="${BLANC}" fill-opacity=".55" stroke="${NUIT}" stroke-width="4" stroke-linejoin="round"/><path d="M -9 -24 L 9 -24" stroke="${NUIT}" stroke-width="2.5" opacity=".35"/></g>`;
+const tasse=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M -16 -30 L 16 -30 L 13 0 L -13 0 Z" fill="${NUIT}" stroke="${NUIT}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="0" cy="-30" rx="16" ry="5" fill="${CREME}" stroke="${NUIT}" stroke-width="3"/><path d="M 15 -24 Q 28 -20 14 -8" stroke="${NUIT}" stroke-width="5" fill="none"/><path d="M -4 -40 Q -10 -50 -3 -58" stroke="${NUIT}" stroke-width="3" fill="none" opacity=".35" stroke-linecap="round"/></g>`;
+const bougie=(x,y,t,i=0)=>{ const f=1+Math.sin(t*13+i*2.1)*0.12; return `<g transform="translate(${x} ${y})"><rect x="-8" y="-56" width="16" height="56" rx="4" fill="${BLANC}" stroke="${NUIT}" stroke-width="4"/><g transform="translate(0 -62) scale(${f} ${2-f})"><path d="M 0 -20 Q 11 -4 0 4 Q -11 -4 0 -20 Z" fill="${CORAIL}"/><path d="M 0 -10 Q 5 -2 0 2 Q -5 -2 0 -10 Z" fill="#FFE7A8"/></g><circle cx="0" cy="-64" r="24" fill="#FFE7A8" opacity="${0.18+Math.sin(t*9+i)*0.05}"/></g>`; };
+const assiette=(x,y,vide=false)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="46" ry="12" fill="${BLANC}" stroke="${NUIT}" stroke-width="4"/><ellipse cx="0" cy="-1" rx="28" ry="6" fill="none" stroke="${NUIT}" stroke-width="2.5" opacity="${vide?.5:.3}"/></g>`;
+// table de face : plateau à hauteur y, nappe qui tombe ; w = largeur
+function table(x,y,w,t,dessus=''){ const h=150;
+  return `<g transform="translate(${x} ${y})"><rect x="${-w/2+6}" y="${h-6}" width="${w-12}" height="22" rx="10" fill="${NUIT}" opacity=".18" filter="url(#flou)"/>
+  <rect x="${-w/2+10}" y="10" width="${w}" height="${h}" rx="16" fill="${NUIT}"/>
+  <rect x="${-w/2}" y="0" width="${w}" height="${h}" rx="16" fill="${BLANC}" stroke="${NUIT}" stroke-width="7"/>
+  <rect x="${-w/2}" y="0" width="${w}" height="30" rx="12" fill="${CREME}" stroke="${NUIT}" stroke-width="6"/>
+  ${[...Array(Math.max(2,Math.round(w/120)))].map((_,i,a)=>{ const xx=-w/2+(i+0.5)*w/a.length; return `<path d="M ${xx} 36 L ${xx} ${h-8}" stroke="${CORAIL}" stroke-width="8" opacity=".55" stroke-linecap="round"/>`; }).join('')}
+  ${dessus}</g>`; }
+// boules du sapin qui s'allument (n allumées sur 7)
+function boules(x,y,s,n,t){ const P=[[-30,-40],[26,-70],[-14,-110],[40,-20],[-52,10],[8,-10],[52,20]]; let o='';
+  P.forEach(([bx,by],i)=>{ const on=i<n; o+=`<circle cx="${x+bx*s}" cy="${y+by*s}" r="${13*s}" fill="${on?(i%2?CORAIL:'#FFE7A8'):'#3A3057'}" stroke="${NUIT}" stroke-width="${3*s}"/>${on?`<circle cx="${x+bx*s}" cy="${y+by*s}" r="${(24+Math.sin(t*6+i)*3)*s}" fill="#FFE7A8" opacity=".25"/>`:''}`; }); return o; }
+// geste de tapotement (cercle, pas de main)
+const tapote=(x,y,u)=> (u>0&&u<1) ? `<circle cx="${x}" cy="${y}" r="${20+u*70}" fill="none" stroke="${CORAIL}" stroke-width="${9*(1-u)+2}" opacity="${1-u}"/><circle cx="${x}" cy="${y}" r="24" fill="${CORAIL}" opacity="${0.55*(1-u)}"/>` : '';
+
+window.renderFrame = async function(t){ TT=t;
+  const si=sceneDe(t), [t0,nom]=SCENES[si];
+  let o=DEFS;
+  const u=seg(t,t0,t0+0.24);
+  if(si>0 && u<1){ o+=`<rect width="1080" height="1920" fill="${FONDS[SCENES[si-1][1]]}"/><clipPath id="cw"><circle cx="540" cy="960" r="${1150*(1-Math.pow(1-u,3))}"/></clipPath>`; o+=`<g clip-path="url(#cw)">${fond(nom,t)}</g>`; }
+  else o+=fond(nom,t);
+
+  // 1. accroche : la famille d'un côté, les amis de l'autre, un grand « ? »
+  if (si===0){
+    const groupe=(x,y,k,type,t1)=>{ if(k<=0.01) return '';
+      let g=`<g transform="translate(${x} ${y}) scale(${k})"><circle cx="4" cy="30" r="165" fill="#000" opacity=".25" filter="url(#flou)"/><circle cx="12" cy="12" r="165" fill="${OMBRE}"/><circle r="165" fill="${BLANC}" stroke="${NUIT}" stroke-width="7"/><circle r="140" fill="${type==='a'?CORAIL:NUIT}" opacity=".08"/>`;
+      const ty=type==='a'?['a','a','a']:['f','m','f'];
+      [[-72,40],[72,40],[0,105]].forEach(([dx,dy],q)=>{ g+=invite(dx,dy,1.15*pop(t,t1+q*0.08),ty[q],{regard:(type==='a'?-4:4)}); });
+      return g+`</g>`; };
+    o+=groupe(275,880,pop(t,0.45),'f',0.55); o+=groupe(805,880,pop(t,0.75),'a',0.85);
+    const kq=pop(t,1.85); if(kq>0) o+=`<g transform="translate(540 660) scale(${kq*1.3}) rotate(${Math.sin(t*3)*6})"><circle cx="10" cy="10" r="70" fill="${OMBRE}"/><circle r="70" fill="${CREME}" stroke="${NUIT}" stroke-width="7"/><text y="40" text-anchor="middle" font-family="${F1}" font-weight="800" font-size="116" fill="${CORAIL}">?</text></g>`;
+    o+=avatar(540,1945,pop(t,0.15,0.35),1,balance(t),640,t);
+  }
+  // 2. la table du réveillon, de face
+  else if (si===1){
+    const k=pop(t,2.75,0.32);
+    if(k>0.01){ let d='';
+      d+=sapin(0,-40,0.62*pop(t,3.0),t);
+      d+=bougie(-150,0,t,0)+bougie(150,0,t,1);
+      d+=assiette(-330,-4)+assiette(-230,-4)+assiette(230,-4)+assiette(330,-4);
+      d+=verre(-280,-12)+tasse(-75,-8)+tasse(75,-8)+verre(280,-12)+verre(-395,-12)+tasse(395,-8);
+      o+=`<g transform="translate(540 820) scale(${k}) translate(-540 -820)">${guirlande(110,970,560,t,34)}${table(540,860,880,t,d)}</g>`;
+    }
+    o+=avatar(540,1945,pop(t,2.82,0.35),2,balance(t),600,t);
+  }
+  // 3. la même table coupée en deux : famille à gauche, amis à droite, une place vide au milieu
+  else if (si===2){
+    const k=pop(t,4.98,0.3);
+    if(k>0.01){ let g='';
+      const fam=[['f',-340],['m',-245],['f',-150]], ami=[['a',150],['a',245],['a',340]];
+      fam.forEach(([ty,x],q)=>g+=invite(540+x,830,1.35*pop(t,5.15+q*0.1),ty,{regard:-4,moue:true}));
+      ami.forEach(([ty,x],q)=>g+=invite(540+x,830,1.35*pop(t,6.62+q*0.1),ty,{regard:4,moue:true}));
+      let d=assiette(-340,-4)+assiette(-245,-4)+assiette(-150,-4)+assiette(150,-4)+assiette(245,-4)+assiette(340,-4)+tasse(-195,-8)+verre(195,-12);
+      const kv=pop(t,7.05); d+= assiette(0,-4,true);
+      if(kv>0.01) d+=`<g transform="translate(0 -95) scale(${kv})"><circle r="${60+Math.sin(t*5)*4}" fill="none" stroke="${NUIT}" stroke-width="7" stroke-dasharray="16 14"/></g>`;
+      o+=`<g transform="translate(540 860) scale(${k}) translate(-540 -860)">${g}${table(540,860,880,t,d)}</g>`;
+    }
+    o+=avatar(540,1945,pop(t,5.0,0.35),3,balance(t,0.8),570,t);
+  }
+  // 4. la table s'allonge, chaque groupe glisse à son bout
+  else if (si===3){
+    const k=pop(t,7.78,0.3), m=inOut(seg(t,7.95,8.6)); const W=lerp(820,1180,m);
+    if(k>0.01){ let g='';
+      [['f',-300],['m',-210],['f',-120]].forEach(([ty,x],q)=>g+=invite(540+x-m*170,700,1.2,ty,{regard:-5,moue:true}));
+      [['a',120],['a',210],['a',300]].forEach(([ty,x],q)=>g+=invite(540+x+m*170,700,1.2,ty,{regard:5,moue:true}));
+      o+=`<g transform="translate(540 720) scale(${k}) translate(-540 -720)">${g}${table(540,725,W,t,assiette(-300-m*170,-4)+assiette(300+m*170,-4)+assiette(-150-m*170,-4)+assiette(150+m*170,-4))}</g>`;
+    }
+    o+=grosTexte(540,1080,pop(t,7.95),[['CHACUN',NUIT],['SON',NUIT]],100); o+=grosTexte(540,1190,pop(t,8.55),[['BOUT DE',NUIT],['TABLE',CORAIL]],100);
+    o+=avatar(540,1945,pop(t,7.85,0.35),4,balance(t,0.8),680,t);
+  }
+  // 5. chiche surgit : « Chiche ? »
+  else if (si===4){
+    const k=pop(t,9.50,0.35); const ecr = t>9.90&&t<10.2 ? Math.sin(seg(t,9.90,10.2)*Math.PI)*0.12 : 0;
+    for(let i=0;i<10;i++){ const v=seg(t,9.55,10.15), a=i/10*Math.PI*2; if(v>0&&v<1) o+=`<path d="M ${540+Math.cos(a)*(240+v*120)} ${1000+Math.sin(a)*(240+v*120)} L ${540+Math.cos(a)*(280+v*170)} ${1000+Math.sin(a)*(280+v*170)}" stroke="${CORAIL}" stroke-width="16" stroke-linecap="round" opacity="${1-v}"/>`; }
+    o+=chicheImg(540,1330,k,t<9.92?'surgit':'defi',balance(t,2),720,1-ecr*0.6,1+ecr);
+    o+=bulle(560,430,pop(t,9.95,0.3),`Chiche <tspan fill="${CORAIL}">?</tspan>`);
+    o+=avatar(540,1945,pop(t,10.55,0.3),5,balance(t,0.6),700,t);
+  }
+  // 6. le vrai jeu Sapin sur le téléphone : on rejoint, un défi, une boule s'allume
+  else if (si===5){
+    const k=pop(t,11.58);
+    const ecran=(src,W,H,op)=>{ if(op<=0.001) return ''; const h=440*H/W; return `<image href="${src}" x="-220" y="${-h/2}" width="440" height="${h}" opacity="${op}"/>`; };
+    const a2=seg(t,12.62,12.8), a3=seg(t,14.42,14.6);
+    let ecr=`<clipPath id="ecr"><rect x="-220" y="-380" width="440" height="760" rx="34"/></clipPath><g clip-path="url(#ecr)"><rect x="-220" y="-380" width="440" height="760" fill="#1E1633"/>`;
+    ecr+=ecran('caps/cap-accueil.png',1074,1780,1-a2);
+    ecr+=ecran('caps/cap-defi.png',1098,1660,a2*(1-a3));
+    ecr+=ecran('caps/cap-boule.png',1080,1660,a3);
+    const hAcc=440*1780/1074, hDef=440*1660/1098;
+    ecr+=tapote(0,-hAcc/2+hAcc*0.926,seg(t,12.25,12.65));
+    const xN=-220+440*0.35, yN=-hDef/2+hDef*0.497;
+    ecr+=tapote(xN,yN,seg(t,13.55,13.95));
+    const ok=seg(t,13.75,13.9)*(1-a3); if(ok>0) ecr+=`<rect x="-200" y="${yN-42}" width="400" height="84" rx="22" fill="none" stroke="${CORAIL}" stroke-width="8" opacity="${ok}"/>`;
+    const fl=seg(t,14.9,15.4); if(fl>0&&fl<1) ecr+=`<circle cx="0" cy="-40" r="${60+fl*260}" fill="#FFE7A8" opacity="${0.45*(1-fl)}"/>`;
+    ecr+=`</g>`;
+    o+=carte(650,880,490,810,k,`<rect x="-245" y="-405" width="490" height="810" rx="56" fill="${NUIT}"/>${ecr}<rect x="-55" y="-396" width="110" height="12" rx="6" fill="#3A3057"/>`,NUIT,-3);
+    o+=avatar(300,1950,pop(t,11.66,0.35),6,balance(t,0.8),540,t);
+  }
+  // 7. la bûche entière attend sur le plan de travail
+  else if (si===6){
+    const k=pop(t,15.86,0.3);
+    if(k>0.01){ const b=`
+      <rect x="-410" y="70" width="820" height="40" rx="10" fill="${NUIT}"/><rect x="-410" y="60" width="820" height="26" rx="10" fill="${CREME}" stroke="${NUIT}" stroke-width="6"/>
+      <ellipse cx="0" cy="62" rx="300" ry="34" fill="${BLANC}" stroke="${NUIT}" stroke-width="6"/><ellipse cx="0" cy="58" rx="230" ry="20" fill="none" stroke="${NUIT}" stroke-width="3" opacity=".3"/>
+      <path d="M -230 40 L -230 -70 Q -230 -110 -190 -110 L 200 -110 Q 236 -110 236 -70 L 236 40 Q 0 58 -230 40 Z" fill="${NUIT}" stroke="${NUIT}" stroke-width="6"/>
+      ${[-170,-90,-10,70,150].map((x,i)=>`<path d="M ${x} -104 Q ${x+18} -60 ${x+4} -10 Q ${x-10} 20 ${x+14} 38" stroke="#3A3057" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}
+      <ellipse cx="236" cy="-35" rx="42" ry="72" fill="${CREME}" stroke="${NUIT}" stroke-width="6"/>
+      <path d="M 236 -35 m -6 0 a 6 8 0 1 1 12 0 a 14 22 0 1 1 -26 2 a 24 40 0 1 1 46 -2" stroke="${NUIT}" stroke-width="4" fill="none" opacity=".7"/>
+      <path d="M -150 -112 Q -110 -128 -70 -112 Q -30 -96 10 -112 Q 50 -128 90 -112 Q 130 -96 170 -112" stroke="${CREME}" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <g transform="translate(-30 -128)"><path d="M 0 0 Q -30 -26 -62 -12 Q -40 -4 -30 14 Q -14 0 0 0 Z" fill="${NUIT}" stroke="${CREME}" stroke-width="4"/><path d="M 0 0 Q 30 -26 62 -12 Q 40 -4 30 14 Q 14 0 0 0 Z" fill="${NUIT}" stroke="${CREME}" stroke-width="4"/><circle cx="-8" cy="-10" r="11" fill="${CORAIL}" stroke="${NUIT}" stroke-width="3"/><circle cx="10" cy="-14" r="11" fill="${CORAIL}" stroke="${NUIT}" stroke-width="3"/><circle cx="2" cy="4" r="11" fill="${CORAIL}" stroke="${NUIT}" stroke-width="3"/></g>`;
+      o+=carte(540,800,860,520,k,`<rect x="-430" y="-260" width="860" height="520" rx="14" fill="${CREME}"/>${guirlande(-400,400,-214,t,22)}<g transform="translate(0 60)">${b}</g>`,BLANC,0,true);
+    }
+    o+=chicheImg(540,1880,pop(t,15.95),'defi',balance(t,3),600);
+  }
+  // 8. une seule grande tablée : tout le monde mélangé, le sapin s'allume
+  else if (si===7){
+    const m=inOut(seg(t,17.62,18.25)); const k=pop(t,17.6,0.22);
+    if(k>0.01){ let g='';
+      const ty=['f','a','m','a','f','a','f']; const fin=[-300,-200,-100,0,100,200,300];
+      const dep=[-330,250,-250,320,-170,180,-90];
+      ty.forEach((tp,i)=>{ const x=dep[i]+(fin[i]-dep[i])*m; const saut=t>18.3?Math.max(0,Math.sin((t-18.3)*8+i*1.3))*16:0; g+=invite(x,92-saut,1.05,tp,{rire:t>18.25?1:0,regard:0,trait:NUIT}); });
+      const n=Math.max(0,Math.min(7,Math.floor((t-17.65)/0.14)));
+      const inner=`<rect x="-380" y="-260" width="760" height="520" rx="14" fill="${CREME}"/>${guirlande(-360,360,-214,t,18)}${sapin(0,-95,0.95,t)}${boules(0,-95,0.95,n,t)}${g}<g transform="translate(-540 -752)">${table(540,860,720,t,tasse(-260+540-540,-8)+tasse(120,-8)+verre(-120,-12)+verre(260,-12)+bougie(0,0,t,3))}</g>`;
+      o+=carte(540,830,760,520,k,inner,BLANC,0,true);
+    }
+    for(let i=0;i<30;i++){ const v=seg(t,18.3,19.3); if(v>0){ const x=120+((i*137)%840), y=380+v*1100+((i*53)%260), r=(i*40+v*700); o+=`<rect x="${x}" y="${y}" width="16" height="26" rx="3" fill="${[CORAIL,CREME,EQB_L,'#FFFFFF'][i%4]}" transform="rotate(${r} ${x} ${y})"/>`; } }
+    o+=chicheImg(855,1900-Math.abs(Math.sin((t-18.0)*7))*30*(t>18.3?1:0),pop(t,17.9),'joie',balance(t,3),700);
+    o+=avatar(340,1950,pop(t,17.62,0.3),7,balance(t,1.5),560,t);
+  }
+  // 9. fin : « Alors… chiche ? Écris FÊTE en commentaire. » puis logo du Kit Noël (réduit, jamais retouché)
+  else {
+    const sortie=1-inOut(seg(t,24.9,25.2));
+    o+=grosTexte(540,470,pop(t,19.36)*sortie,[['Alors…',NUIT]],116);
+    o+=grosTexte(540,610,pop(t,19.96)*sortie,[['chiche',CREME],['?',CREME]],130);
+    const kl=pop(t,25.1,0.4); if(kl>0.01){ const LW=760, LH_=LW*709/2443; o+=`<g transform="translate(540 540) scale(${kl})"><image href="poses/logo-corail.png" x="${-LW/2}" y="${-LH_/2}" width="${LW}" height="${LH_}"/></g>`; }
+    const kb=pop(t,20.83); if(kb>0){ const v1=t>=20.83, v2=t>=21.2, v3=t>=21.6; const sb=v2&&t<21.56?1+Math.sin(seg(t,21.2,21.56)*Math.PI)*0.12:1;
+      o+=`<g transform="translate(540 800) scale(${kb})"><rect x="-460" y="-70" width="920" height="140" rx="70" fill="${CREME}" transform="translate(10 10)"/><rect x="-460" y="-70" width="920" height="140" rx="70" fill="${NUIT}" stroke="${NUIT}" stroke-width="7"/><rect x="-440" y="-60" width="880" height="56" rx="28" fill="url(#reflet)"/><text x="0" y="22" text-anchor="middle" font-family="${F1}" font-weight="800" font-size="60" fill="${BLANC}"><tspan opacity="${v1?1:0}">Écris </tspan><tspan fill="${CORAIL}" opacity="${v2?1:0}" font-size="${60*sb}">FÊTE</tspan><tspan opacity="${v3?1:0}"> en commentaire</tspan></text></g>`; }
+    const kr=pop(t,22.72,0.35); if(kr>0.01) o+=`<g transform="translate(540 935) scale(${kr})" font-family="${F2}" font-weight="700" font-size="46" fill="${NUIT}" text-anchor="middle"><text y="0">Je t'envoie la <tspan fill="${CREME}" font-family="${F1}" font-weight="800">démo</tspan> à tester</text><text y="60">avant ta soirée.</text></g>`;
+    o+=chicheImg(820,1900,pop(t,19.5),'pointe',balance(t,2),720);
+    o+=avatar(330,1950,pop(t,19.42,0.35),8,balance(t),560,t);
+  }
+  o+=sousTitres(t);
+  document.getElementById('s').innerHTML=o;
+  return true;
+};
+(async()=>{ await document.fonts.load('800 60px "Bricolage Grotesque"'); await document.fonts.load('700 30px "DM Sans"');
+  const srcs=[]; for(let n=1;n<=8;n++){ srcs.push(`poses/pose${n}.png`,`poses/ombre${n}-nuit.png`,`poses/ombre${n}-corail.png`); }
+  for(const c of Object.keys(CHP)) srcs.push(`poses/chiche-${c}.png`,`poses/ombre-chiche-${c}-nuit.png`,`poses/ombre-chiche-${c}-corail.png`); srcs.push('poses/logo-corail.png','caps/cap-accueil.png','caps/cap-defi.png','caps/cap-boule.png');
+  await Promise.all(srcs.map(s=>{ const im=new Image(); im.src=s; return im.decode(); }));
+  prepareSousTitres(); await renderFrame(0); window.pret=true; })();
+</script></body></html>
