@@ -84,9 +84,9 @@ const CH={cPointe:0,cBrasHaut:0,cPointeToi:0,cExpr:'malice',cRegardGauche:0,cTou
 const balance=(t,amp=1.2)=>Math.sin(t*1.6)*amp;
 
 // ---------- voix (prise 1) : 2 s de silence insérés après « traverse »
-// ---------- voix (épisode 2, prise unique) : 2 s de silence insérés après « bout. » pour chiche
+// ---------- voix (épisode 2, prise unique) : 2 s de silence insérés après « coin. » pour chiche (11 déc. : « Et chacun reste dans son coin. » collé à 7,58 s, prise du modèle voix/chacun-dans-son-coin.mp3, demande de Ludmila)
 const CUT=9.40, DECAL=2.0; const V=x=>x<CUT?x:x+DECAL;
-const MOTS=[["Chiche", 0, 0.32], ["que", 0.36, 0.4], ["tes", 0.48, 0.64], ["invités", 0.72, 1.04], ["se", 1.12, 1.2], ["parlent", 1.28, 1.44], ["avant", 1.52, 1.68], ["le", 1.72, 1.76], ["dessert ?", 1.84, 2.667], ["Au", 2.693, 2.72], ["réveillon,", 2.8, 3.52], ["la", 3.6, 3.68], ["table", 3.76, 4], ["est", 4.08, 4.16], ["belle.", 4.24, 4.88], ["Ta", 4.96, 5.04], ["famille", 5.12, 5.36], ["d'un", 5.4, 5.52], ["côté…", 5.6, 6.4], ["tes", 6.48, 6.56], ["amis", 6.64, 6.8], ["de", 6.88, 6.96], ["l'autre.", 7.04, 7.68], ["Et", 7.76, 7.84], ["chacun", 7.92, 8.32], ["reste", 8.44, 8.56], ["à", 8.6, 8.64], ["son", 8.72, 8.88], ["bout.", 9, 9.52], ["Un", 9.6, 9.68], ["jeu", 9.76, 9.92], ["sur", 10, 10.08], ["leurs", 10.16, 10.24], ["téléphones.", 10.32, 11.2], ["Un", 11.28, 11.36], ["défi", 11.44, 11.6], ["réussi,", 11.68, 12.4], ["une", 12.52, 12.64], ["boule", 12.667, 12.88], ["s'allume.", 12.92, 13.76], ["Avant", 13.84, 14.16], ["même", 14.28, 14.4], ["le", 14.48, 14.56], ["dessert…", 14.68, 15.44], ["une", 15.6, 15.76], ["seule", 15.84, 16.08], ["grande", 16.12, 16.4], ["tablée !", 16.52, 17.28], ["Alors…", 17.36, 17.92], ["chiche ?", 17.96, 18.773], ["Écris", 18.827, 19.12], ["FÊTE", 19.2, 19.52], ["en", 19.6, 19.68], ["commentaire.", 19.76, 20.64], ["Je", 20.72, 20.8], ["t'envoie", 20.84, 21.12], ["la", 21.2, 21.28], ["démo", 21.36, 21.52], ["à", 21.6, 21.68], ["tester", 21.84, 22], ["avant", 22.04, 22.24], ["ta", 22.32, 22.4], ["soirée.", 22.44, 23.04]];
+const MOTS=[["Chiche", 0, 0.32], ["que", 0.36, 0.4], ["tes", 0.48, 0.64], ["invités", 0.72, 1.04], ["se", 1.12, 1.2], ["parlent", 1.28, 1.44], ["avant", 1.52, 1.68], ["le", 1.72, 1.76], ["dessert ?", 1.84, 2.667], ["Au", 2.693, 2.72], ["réveillon,", 2.8, 3.52], ["la", 3.6, 3.68], ["table", 3.76, 4], ["est", 4.08, 4.16], ["belle.", 4.24, 4.88], ["Ta", 4.96, 5.04], ["famille", 5.12, 5.36], ["d'un", 5.4, 5.52], ["côté…", 5.6, 6.4], ["tes", 6.48, 6.56], ["amis", 6.64, 6.8], ["de", 6.88, 6.96], ["l'autre.", 7.04, 7.68], ["Et", 7.62, 7.68], ["chacun", 7.70, 7.96], ["reste", 8.06, 8.58], ["dans", 8.66, 8.78], ["son", 8.80, 8.96], ["coin.", 9.02, 9.36], ["Un", 9.6, 9.68], ["jeu", 9.76, 9.92], ["sur", 10, 10.08], ["leurs", 10.16, 10.24], ["téléphones.", 10.32, 11.2], ["Un", 11.28, 11.36], ["défi", 11.44, 11.6], ["réussi,", 11.68, 12.4], ["une", 12.52, 12.64], ["boule", 12.667, 12.88], ["s'allume.", 12.92, 13.76], ["Avant", 13.84, 14.16], ["même", 14.28, 14.4], ["le", 14.48, 14.56], ["dessert…", 14.68, 15.44], ["une", 15.6, 15.76], ["seule", 15.84, 16.08], ["grande", 16.12, 16.4], ["tablée !", 16.52, 17.28], ["Alors…", 17.36, 17.92], ["chiche ?", 17.96, 18.773], ["Écris", 18.827, 19.12], ["FÊTE", 19.2, 19.52], ["en", 19.6, 19.68], ["commentaire.", 19.76, 20.64], ["Je", 20.72, 20.8], ["t'envoie", 20.84, 21.12], ["la", 21.2, 21.28], ["démo", 21.36, 21.52], ["à", 21.6, 21.68], ["tester", 21.84, 22], ["avant", 22.04, 22.24], ["ta", 22.32, 22.4], ["soirée.", 22.44, 23.04]];
 const W_=MOTS.map(([m,a,b])=>[m,V(a),V(b)]);
 const PAGES=[[0,8],[9,14],[15,18],[19,22],[23,28],[29,33],[34,39],[40,43],[44,47]];
 const CLES=new Set([3,8,10,14,16,20,24,28,30,35,38,39,43,45,47]);
@@ -195,7 +195,7 @@ window.renderFrame = async function(t){ TT=t;
     }
     o+=avatar(540,1945,pop(t,5.0,0.35),3,balance(t,0.8),570,t);
   }
-  // 4. la table s'allonge, chaque groupe glisse à son bout
+  // 4. la table s'allonge, chaque groupe glisse dans son coin
   else if (si===3){
     const k=pop(t,7.78,0.3), m=inOut(seg(t,7.95,8.6)); const W=lerp(820,1180,m);
     if(k>0.01){ let g='';
@@ -203,7 +203,7 @@ window.renderFrame = async function(t){ TT=t;
       [['a',120],['a',210],['a',300]].forEach(([ty,x],q)=>g+=invite(540+x+m*170,700,1.2,ty,{regard:5,moue:true}));
       o+=`<g transform="translate(540 720) scale(${k}) translate(-540 -720)">${g}${table(540,725,W,t,assiette(-300-m*170,-4)+assiette(300+m*170,-4)+assiette(-150-m*170,-4)+assiette(150+m*170,-4))}</g>`;
     }
-    o+=grosTexte(540,1080,pop(t,7.95),[['CHACUN',NUIT],['SON',NUIT]],100); o+=grosTexte(540,1190,pop(t,8.55),[['BOUT DE',NUIT],['TABLE',CORAIL]],100);
+    o+=grosTexte(540,1080,pop(t,7.84),[['CHACUN',NUIT]],100); o+=grosTexte(540,1190,pop(t,8.70),[['DANS SON',NUIT],['COIN',CORAIL]],100);
     o+=avatar(540,1945,pop(t,7.85,0.35),4,balance(t,0.8),680,t);
   }
   // 5. chiche surgit : « Chiche ? »
