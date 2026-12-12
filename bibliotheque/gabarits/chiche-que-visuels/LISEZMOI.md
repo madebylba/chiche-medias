@@ -22,3 +22,7 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - À ajouter dans `a/` avant de servir : les 8 poses de l'avatar (`series/chiche-que/modele/poses/pose1.png` à `pose8.png`).
 - **Correctif de `page.html`** : `libre: [x, y, l, h]` n'était pas lu (la boucle parcourait les 4 nombres) : les flocons restaient dans la zone du sticker. Corrigé : `libre` accepte une zone ou une liste de zones. Les stories du 10 et du 11 déc. avaient donc quelques flocons dans leur zone libre.
 - `export-s12.py` range les 3 PNG, la couverture en JPEG et les deux planches.
+
+## Ajout du 12 déc. 2026 (après-midi) : couverture de l'ép. 2 (`vues-sc2.js`)
+- `sc2` : couverture de « Chiche que tes invités se parlent avant le dessert ? », fond nuit (le `fondGrille` de la fiche), copie de `sc3` avec les réglages de l'ép. 1 sur nuit : pastille corail à ombre neige, mots forts en corail sans ombre, bulle « Chiche ? » à ombre corail, lueurs corail douces derrière les personnages. Titre à 104 px (la 1re ligne est plus longue que celle de l'ép. 3).
+- La commande `taches/pistache-20261210-0135-c2` n'avait jamais été fabriquée ; faite à la demande de Ludmila le 12 déc. Fichier : `2026-12/chiche-que-ep2-couverture.jpg`, aperçu grille dans `apercu/2026-12/`.
