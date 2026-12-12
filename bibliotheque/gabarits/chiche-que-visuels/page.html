@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
 <div class="cadre" id="cadre"><div id="fond"></div><div id="vue"></div></div>
-<script src="lib.js"></script><script src="vues.js"></script><script src="vues-m3.js"></script><script src="stories.js"></script>
+<script src="lib.js"></script><script src="vues.js"></script><script src="vues-m3.js"></script><script src="stories.js"></script><script src="vues-s12.js"></script>
 <script>
 const id=new URLSearchParams(location.search).get('v')||'m1-1';
 const v=VUES[id](); const cadre=document.getElementById('cadre');
@@ -15,7 +15,7 @@ window.addEventListener('load',()=>Promise.all(['800 100px "Bricolage Grotesque"
   await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));
   const base=cadre.getBoundingClientRect();
   const zones=[...document.querySelectorAll('#vue [data-calme], #vue .t, #vue .p, #vue .etq, #vue .bouton, #vue .raison, #vue .page-n, #vue .compte, #vue svg.abs > g, #vue svg.abs > path, #vue svg.abs > circle')].map(e=>e.getBoundingClientRect());
-  (v.libre||[]).forEach(z=>zones.push({left:z[0]+base.left,top:z[1]+base.top,right:z[0]+z[2]+base.left,bottom:z[1]+z[3]+base.top}));
+  (v.libre?(Array.isArray(v.libre[0])?v.libre:[v.libre]):[]).forEach(z=>zones.push({left:z[0]+base.left,top:z[1]+base.top,right:z[0]+z[2]+base.left,bottom:z[1]+z[3]+base.top}));
   document.querySelectorAll('#neige .fl').forEach(f=>{ const x=+f.dataset.x+base.left, y=+f.dataset.y+base.top, r=+f.dataset.r+30;
     const R=+f.dataset.r, X=+f.dataset.x, Y=+f.dataset.y; if(X-R<34||X+R>1046||Y-R<34||Y+R>H-34||zones.some(z=>x>z.left-r&&x<z.right+r&&y>z.top-r&&y<z.bottom+r)) f.remove(); });
   window.__pret=true; }));
