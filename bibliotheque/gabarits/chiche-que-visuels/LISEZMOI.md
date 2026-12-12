@@ -10,3 +10,9 @@ Les visuels compagnons de la série, dans le style de l'épisode 1 : pictos plat
 
 Refaire une vue : `python3 -m http.server 8766` dans ce dossier, puis `node shoot.js out m1-3`.
 Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` garde la zone du sticker sans neige.
+
+## Ajout du 12 déc. 2026 : carrousel du Lutin (`vues-m3.js`)
+- `vues-m3.js` : les 7 vues `m3-1` à `m3-7` (« Ton lutin, secret jusqu'au bout », neige) et les pictos du Lutin : `cadeau`, `etiquette` (face « ? » ou dos), `papier`, `bonnetPapiers`, `sapinPot`. `export-m3.py` range les 7 JPEG et la planche.
+- `a/lutin-tirage.png`, `a/lutin-indice.png`, `a/lutin-revelation.png` : captures réelles de lutin.playwithchiche.com (écran `.tel`, 358 × 642 ×3). Parcours : prénom, « Je m'inscris », liste d'envies, côté organisateur « Lancer le tirage », côté client « Secoue ! » (espace insécable dans le libellé : chercher « Secoue »), « Passer aux indices », onglet « Mon lutin secret », « Passer aux devinettes », 3 suspects, « Valider », « Lancer la révélation ». La démo est celle de Maison Flocon (pas de famille Lambert) : mention « Démo : Maison Flocon · imaginée par chiche! ». Ne pas montrer le bas de l'écran « Tu gâtes » (code RUBANSECRET).
+- `page.html` : les flocons du fond ne restent plus à moins de 34 px d'un bord.
+- Un cadeau corail se dessine sans ombre décalée (`ombre:'sans'`) : corail sur corail fait une forme orpheline.
