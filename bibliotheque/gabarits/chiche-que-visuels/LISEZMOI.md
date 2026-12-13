@@ -33,3 +33,9 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - **Le décor du fond neige est propre à la vue** : les petits anneaux gris de `fondNeige('neige')` font « bulles » sur une couverture et disparaissent en vignette. Ils sont masqués (`#neige .fl{display:none}`) et remplacés par `decorSc4()` : 6 éclats à 4 branches (36 px au plus) et 11 points pleins en corail, 4 points nuit à 25 %, posés à la main loin des textes ; un halo corail très doux derrière le titre (revenu au neige avant les bords). Pas plus de motifs : au-delà, la vue fait « confettis » à côté de `sc2` et `sc3`.
 - Relecture neuve à la grille fixe de 8 points : 6,5 sur la première version (décor, mots corail, fond plat), 8 après correction, puis décor allégé et halo resserré comme demandé.
 - `export-sc4.py` range `2026-12/chiche-que-ep4-couverture.jpg` et l'aperçu grille dans `apercu/2026-12/`.
+
+## Ajout du 13 déc. 2026 (passage de 7 h 35) : couverture de l'ép. 5 (`vues-sc5.js`)
+- `sc5` : couverture de « Chiche que personne ne trouve le coupable avant minuit ? », fond corail (`fondGrille` de la fiche ; l'ép. 4 est sur neige, la grille alterne). Copie de `sc3` : pastille neige à ombre nuit, texte nuit, bulle neige à ombre nuit, titre à 100 px.
+- **Un seul groupe de mots forts sur corail** (« le coupable », en neige avec ombre décalée nuit et un interlettrage de .012em). La première version en avait deux (« le coupable », « avant minuit ») : plus de la moitié du titre en clair, les mots forts ne ressortaient plus en vignette et l'ombre empâtait « minuit » (relecture neuve : 7 sur ce point). Règle à garder : sur corail, 2 ou 3 mots clairs au plus.
+- `libre:[[0,470,1080,370]]` : aucun flocon à la hauteur du titre (un point isolé à gauche de « Chiche » se lisait comme une puce).
+- `export-sc5.py` range `2026-12/chiche-que-ep5-couverture.jpg` et l'aperçu grille dans `apercu/2026-12/`.
