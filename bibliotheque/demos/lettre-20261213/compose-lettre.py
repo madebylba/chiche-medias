@@ -35,6 +35,7 @@ if avec_texte:
     l1, l2 = os.environ.get('POV1', 'POV : ton grand voit le traîneau'), os.environ.get('POV2', 'passer au-dessus de chez vous')
     for txt, y, col in [(l1, 290 + DY, NEIGE), (l2, 370 + DY, SOLEIL)]:
         w_ = d.textlength(txt, font=ft); d.text(((W-w_)/2, y), txt, font=ft, fill=col)
+ZT0, ZT1 = 290 + DY, 455 + DY   # hauteur du texte du haut
 CH = {n: Image.open(f'{POSES}/chiche-{n}.png').convert('RGBA').transpose(Image.FLIP_LEFT_RIGHT) for n in ['defi','joie','pointe','surgit']}
 CHH = 470
 def chiche_img(n, k):
@@ -73,6 +74,7 @@ for pl in plans:
         POSE_TL.append((pl['t0']/FPS, pl['pose'][0]))
         tp = [t[0] for t in TAPS if groupe(t[3]) == groupe(pl['nom'])]
         POSE_TL.append(((tp[0]/FPS + 0.25) if tp else (pl['t0']+pl['n']/2)/FPS, pl['pose'][1]))
+if POSE_TL[-1][1] == POSE_TL[0][1]: POSE_TL[0] = (-1.0, POSE_TL[0][1])
 def pose_at(t):
     for t0, n in reversed(POSE_TL):
         if t >= t0: return n, t - t0
@@ -91,9 +93,15 @@ todo = [int(x) for x in SEUL.split(',')] if SEUL else range(NTOT)
 for f in todo:
     t = f / FPS
     fr = BG.copy(); d = ImageDraw.Draw(fr, 'RGBA')
+    DUR = NTOT / FPS
     for x, y, r, v, ph in fl:
-        yy_ = (y + v*t) % H; xx_ = x + 14*math.sin(t*0.8 + ph)
-        d.ellipse((xx_-r, yy_-r, xx_+r, yy_+r), fill=(251,245,236,110))
+        u = (t / DUR + ph / 6.28) % 1.0                      # phase du flocon dans sa course (boucle exacte sur la durée)
+        yy_ = (y + v * DUR * u) % H; xx_ = x + 14*math.sin(2*math.pi*2*t/DUR + ph)
+        al = 110 * min(1.0, 6*u, 6*(1-u))                     # il apparaît et s'efface en douceur aux deux bouts
+        if avec_texte:                                       # zone calme autour du titre (aucun flocon collé aux lettres)
+            dz = min(abs(yy_ - (ZT0 - 20)), abs(yy_ - (ZT1 + 20))) if not (ZT0 - 20 <= yy_ <= ZT1 + 20) else 0
+            al *= min(1.0, dz / 40) if dz else 0
+        if al > 2: d.ellipse((xx_-r, yy_-r, xx_+r, yy_+r), fill=(251,245,236,int(al)))
     fr.alpha_composite(OVER); d = ImageDraw.Draw(fr, 'RGBA')
     sc = screen_frame(f).resize((SW, SH), Image.LANCZOS)
     fr.paste(sc, (PX0+BZ, PY0+BZ), screen_mask)
@@ -101,18 +109,14 @@ for f in todo:
     for ft_, tx, ty, nomp in TAPS:
         k = f - ft_
         if groupe(nomp) != groupe(ici): continue          # l'onde ne déborde pas sur l'écran suivant
-        if nomp == 'C':                         # traits du dessin : un petit point d'appui, pas d'onde (elle se lisait comme un cercle du dessin)
-            if 0 <= k < 8:
-                a = 1 - k/8
-                d.ellipse((tx-11, ty-11, tx+11, ty+11), fill=(251,245,236,int(200*a)), outline=(255,107,74,int(255*a)), width=4)
-            continue
         def anneau(r, a, w):                    # anneau clair cerné de nuit : il se voit sur un bouton corail comme sur un bouton soleil
             d.ellipse((tx-r-2, ty-r-2, tx+r+2, ty+r+2), outline=(30,22,51,int(190*a)), width=w+4)
             d.ellipse((tx-r, ty-r, tx+r, ty+r), outline=(255,253,248,int(255*a)), width=w)
-        if -12 <= k < 0:                        # le doigt approche : un anneau vide qui se resserre (il ne cache pas le texte du bouton)
-            a = (k+12)/12; anneau(50 - 14*a, a, 6)
-        elif 0 <= k < 3:                        # l'appui : l'écran change aussitôt, l'onde ne traîne pas
-            anneau(34 + 10*k, 1 - k/3, 7)
+        if nomp == 'C':                         # début d'un trait du dessin : un petit anneau clair (un point corail se lisait comme un moyeu)
+            if 0 <= k < 6: anneau(10 + k, 1 - k/6, 3)
+            continue
+        if -14 <= k < 0:                        # le doigt approche : un anneau vide qui se resserre sur le bouton, puis l'appui (2 images plus épaisses) ; rien après, l'écran a changé
+            a = min(1.0, (k+14)/8); anneau(max(34, 52 + 1.5*k), a, 9 if k >= -2 else 6)
     n, since = pose_at(t)
     pop = 1 + 0.07*math.sin(min(since/0.28,1)*math.pi) if since < 0.28 else 1.0
     bob = 10*math.sin(2*math.pi*t/1.5); rot = 2.6*math.sin(2*math.pi*t/3.0)   # périodes qui divisent 15 s : la boucle ne saute pas
@@ -125,7 +129,7 @@ for f in todo:
     fr.alpha_composite(ci, (int(cx - ci.width/2), int(base - ci.height + bob)))
     if n == 'joie':
         for i in range(5):
-            ph = (t*1.3 + i*0.2) % 1.0; a = math.sin(ph*math.pi)
+            ph = (t*1.4 + i*0.2) % 1.0; a = math.sin(ph*math.pi)
             sx = cx + 130*math.cos(i*1.25 + 0.4) ; sy = base - CHH*0.78 + 120*math.sin(i*1.25 + 0.4) - 40*ph
             star(d, sx, sy, 10 + 12*a, (255,201,60,int(230*a)))
     fr.convert('RGB').save(f'{OUT}/f{f:04d}.jpg', quality=93)
