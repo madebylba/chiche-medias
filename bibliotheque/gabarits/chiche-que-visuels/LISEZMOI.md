@@ -39,3 +39,11 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - **Un seul groupe de mots forts sur corail** (« le coupable », en neige avec ombre décalée nuit et un interlettrage de .012em). La première version en avait deux (« le coupable », « avant minuit ») : plus de la moitié du titre en clair, les mots forts ne ressortaient plus en vignette et l'ombre empâtait « minuit » (relecture neuve : 7 sur ce point). Règle à garder : sur corail, 2 ou 3 mots clairs au plus.
 - `libre:[[0,470,1080,370]]` : aucun flocon à la hauteur du titre (un point isolé à gauche de « Chiche » se lisait comme une puce).
 - `export-sc5.py` range `2026-12/chiche-que-ep5-couverture.jpg` et l'aperçu grille dans `apercu/2026-12/`.
+
+## Ajout du 13 déc. 2026 (passage de 15 h 35) : stories du dim. 13 (`vues-s13.js`)
+- `s13-1` (neige, rappel de la question de la veille, chiche joie et le paquet « ? »), `s13-4` (nuit, vraie capture du tirage du Lutin, zone du lien y 1 304 à 1 480), `s13-5` (neige, zone du sondage y 556 à 1 010, chiche qui pointe). Zones sûres de la commande : rien d'important au-dessus de 250 px ni sous 1 580 px.
+- **La capture en story se recadre et s'agrandit** : `a/lutin-tirage.png` à 1,5× (image de 537 px de large dans un écran de 450 px, `margin-top:-186px`), resserrée sur la boule et « Tu gâtes en secret · Margaux ». À 1,26× (écran entier), les textes du jeu faisaient 17 px : illisibles sur un téléphone (relecture neuve).
+- **La mention de la démo en story** : 31 px sur deux lignes, sans cartouche pointillé (« Démo créée pour Maison Flocon, / une marque imaginée par chiche! »). À 25 px dans le cartouche, elle était trop petite.
+- Un petit cadeau à côté d'un grand : fond nuit, ruban corail, ombre corail (un cadeau corail sans ombre faisait dépareillé à côté d'un cadeau à ombre décalée).
+- `libre` prend ici deux zones au cadre 5 (le sondage et la hauteur du titre : un flocon restait à 38 px du « D »).
+- `export-s13.py` range les 3 PNG et la planche.
