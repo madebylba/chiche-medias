@@ -1,0 +1,132 @@
+# Compose la vidéo verticale de la démo de la Lettre au Père Noël : téléphone + chiche animée (d'après compose.py de la démo du Sapin).
+# Usage : python3 compose-lettre.py texte|sans <dossier de sortie>
+# Variables : FRAMES (images de capture-lettre.js, 716 × 1394, avec taps.json), PLAN (plan-lettre.json), POSES, KIT, POV1 / POV2.
+# Plan : [nom du plan, segment, première image, nombre d'images, y0, y1, pose de chiche] ; y0 → y1 = décalage vertical du recadrage 716 × 1282 dans le cadre de 1394 (0 = haut, 112 = bas, où se trouve « Avancer au 24 décembre, 21 h »).
+import json, math, os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+W, H, FPS = 1080, 1920, 30
+FR = os.environ.get('FRAMES'); POSES = os.environ.get('POSES', '/home/user/chiche-medias/series/chiche-que/modele/poses'); KIT = os.environ.get('KIT', '/home/user/chiche-medias/series/chiche-que/modele/kit')
+avec_texte = sys.argv[1] == 'texte'
+OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True)
+NUIT=(30,22,51); CIEL=(42,33,69); CORAIL=(255,107,74); SOLEIL=(255,201,60); NEIGE=(251,245,236)
+PLAN = json.load(open(os.environ.get('PLAN', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'plan-lettre.json'))))
+taps = json.load(open(os.path.join(FR, 'taps.json')))
+CW, CH_ = 716, 1282
+SW = 540; SH = round(SW * CH_ / CW); BZ = 16
+DY = int(os.environ.get('DY', '0'))   # couverture : texte et téléphone descendus (le titre reste dans le carré de la grille)
+PX0 = 392; PY0 = (500 if avec_texte else 430) + DY
+def rrect_mask(w, h, r):
+    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle((0,0,w-1,h-1), r, fill=255); return m
+screen_mask = rrect_mask(SW, SH, 52)
+yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+bg = np.zeros((H, W, 3), np.float32) + np.array(NUIT, np.float32)
+g1 = np.exp(-(((xx-540)/700)**2 + ((yy-2050)/620)**2)); bg += g1[...,None]*(np.array(CORAIL)-np.array(NUIT))*0.38
+g2 = np.exp(-(((xx-PX0-SW/2)/520)**2 + ((yy-PY0-SH/2)/700)**2)); bg += g2[...,None]*(np.array(CIEL)-np.array(NUIT))*1.2
+BG = Image.fromarray(np.clip(bg,0,255).astype(np.uint8)).convert('RGBA')
+body = Image.new('RGBA', (W, H), (0,0,0,0)); d = ImageDraw.Draw(body)
+d.rounded_rectangle((PX0+10, PY0+30, PX0+SW+2*BZ+10, PY0+SH+2*BZ+30), 68, fill=(8,5,18,170))
+body = body.filter(ImageFilter.GaussianBlur(26)); d = ImageDraw.Draw(body)
+d.rounded_rectangle((PX0, PY0, PX0+SW+2*BZ, PY0+SH+2*BZ), 68, fill=(14,10,26,255), outline=(92,80,122,255), width=3)
+OVER = body
+if avec_texte:
+    ft = ImageFont.truetype(f'{KIT}/bricolage-grotesque.woff', 66)
+    d = ImageDraw.Draw(OVER)
+    l1, l2 = os.environ.get('POV1', 'POV : ton grand voit le traîneau'), os.environ.get('POV2', 'passer au-dessus de chez vous')
+    for txt, y, col in [(l1, 290 + DY, NEIGE), (l2, 370 + DY, SOLEIL)]:
+        w_ = d.textlength(txt, font=ft); d.text(((W-w_)/2, y), txt, font=ft, fill=col)
+CH = {n: Image.open(f'{POSES}/chiche-{n}.png').convert('RGBA').transpose(Image.FLIP_LEFT_RIGHT) for n in ['defi','joie','pointe','surgit']}
+CHH = 470
+def chiche_img(n, k):
+    im = CH[n]; h = int(CHH*k); w = int(im.width*h/im.height); return im.resize((w, h), Image.LANCZOS)
+cache = {}
+rng = np.random.default_rng(3); NF = 70
+fl = [(rng.uniform(0,W), rng.uniform(0,H), rng.uniform(2,5.5), rng.uniform(25,60), rng.uniform(0,6.28)) for _ in range(NF)]
+def star(d, cx, cy, r, col):
+    pts = []
+    for i in range(8):
+        a = i*math.pi/4; rr = r if i%2==0 else r*0.32
+        pts.append((cx + rr*math.sin(a), cy - rr*math.cos(a)))
+    d.polygon(pts, fill=col)
+# plans dans la vidéo
+T = 0; plans = []
+for nom, seg, a, n, y0, y1, pose, *reste in PLAN: plans.append(dict(nom=nom, seg=seg, a=a, n=n, y0=y0, y1=y1, pose=pose, t0=T, coupe=bool(reste and reste[0]))); T += n
+groupe = lambda nom: nom.rstrip('abc')
+NTOT = T
+ease = lambda u: u*u*(3-2*u)
+def decal(pl, j): return pl['y0'] + (pl['y1']-pl['y0'])*ease(min(1, max(0, j/max(1, pl['n']-1))))
+def plan_at(f):
+    for pl in plans:
+        if pl['t0'] <= f < pl['t0'] + pl['n']: return pl
+    raise ValueError(f)
+TAPS = []
+for tp in taps:
+    for pl in plans:
+        j = tp['frame'] - 1 - pl['a']
+        if tp['seg'] == pl['seg'] and 0 <= j < pl['n']:
+            yc = tp['y']*2 - decal(pl, j)
+            if 0 <= yc <= CH_: TAPS.append((pl['t0'] + j, PX0+BZ + tp['x']*2*SW/CW, PY0+BZ + yc*SW/CW, pl['nom']))
+POSE_TL = []
+for pl in plans:
+    if isinstance(pl['pose'], str): (POSE_TL.append((pl['t0']/FPS, pl['pose'])) if not POSE_TL or POSE_TL[-1][1] != pl['pose'] else None)
+    else:  # [pose avant, pose après le premier tapotement du plan]
+        POSE_TL.append((pl['t0']/FPS, pl['pose'][0]))
+        tp = [t[0] for t in TAPS if groupe(t[3]) == groupe(pl['nom'])]
+        POSE_TL.append(((tp[0]/FPS + 0.25) if tp else (pl['t0']+pl['n']/2)/FPS, pl['pose'][1]))
+def pose_at(t):
+    for t0, n in reversed(POSE_TL):
+        if t >= t0: return n, t - t0
+    return POSE_TL[0][1], t
+json.dump({'taps':[[t[0]/FPS, t[3]] for t in TAPS], 'plans':{pl['nom']:pl['t0']/FPS for pl in plans}, 'poses':POSE_TL, 'duree':NTOT/FPS}, open(os.path.join(OUT, 'reperes.json'),'w'), ensure_ascii=False)
+def screen_frame(f):
+    pl = plan_at(f); j = f - pl['t0']
+    im = Image.open(f"{FR}/{pl['seg']}-{pl['a'] + j:04d}.png").convert('RGB')
+    y = int(round(decal(pl, j))); l = (im.width - CW)//2
+    im = im.crop((l, y, l + CW, y + CH_))
+    if j < 5 and pl['t0'] > 0 and not pl['coupe']: im = Image.blend(screen_frame(pl['t0'] - 1), im, (j+1)/6)   # fondu de 5 images avec le plan précédent
+    if f >= NTOT - 10 and os.environ.get('BOUCLE', '1') == '1': im = Image.blend(im, screen_frame(0), ease((f - (NTOT - 10) + 1)/10))   # les 10 dernières images rejoignent l'image 0 : la boucle ne saute pas
+    return im
+SEUL = os.environ.get('IMAGES')  # liste d'images à sortir (contrôle), sinon tout
+todo = [int(x) for x in SEUL.split(',')] if SEUL else range(NTOT)
+for f in todo:
+    t = f / FPS
+    fr = BG.copy(); d = ImageDraw.Draw(fr, 'RGBA')
+    for x, y, r, v, ph in fl:
+        yy_ = (y + v*t) % H; xx_ = x + 14*math.sin(t*0.8 + ph)
+        d.ellipse((xx_-r, yy_-r, xx_+r, yy_+r), fill=(251,245,236,110))
+    fr.alpha_composite(OVER); d = ImageDraw.Draw(fr, 'RGBA')
+    sc = screen_frame(f).resize((SW, SH), Image.LANCZOS)
+    fr.paste(sc, (PX0+BZ, PY0+BZ), screen_mask)
+    ici = plan_at(f)['nom']
+    for ft_, tx, ty, nomp in TAPS:
+        k = f - ft_
+        if groupe(nomp) != groupe(ici): continue          # l'onde ne déborde pas sur l'écran suivant
+        if nomp == 'C':                         # traits du dessin : un petit point d'appui, pas d'onde (elle se lisait comme un cercle du dessin)
+            if 0 <= k < 8:
+                a = 1 - k/8
+                d.ellipse((tx-11, ty-11, tx+11, ty+11), fill=(251,245,236,int(200*a)), outline=(255,107,74,int(255*a)), width=4)
+            continue
+        def anneau(r, a, w):                    # anneau clair cerné de nuit : il se voit sur un bouton corail comme sur un bouton soleil
+            d.ellipse((tx-r-2, ty-r-2, tx+r+2, ty+r+2), outline=(30,22,51,int(190*a)), width=w+4)
+            d.ellipse((tx-r, ty-r, tx+r, ty+r), outline=(255,253,248,int(255*a)), width=w)
+        if -12 <= k < 0:                        # le doigt approche : un anneau vide qui se resserre (il ne cache pas le texte du bouton)
+            a = (k+12)/12; anneau(50 - 14*a, a, 6)
+        elif 0 <= k < 3:                        # l'appui : l'écran change aussitôt, l'onde ne traîne pas
+            anneau(34 + 10*k, 1 - k/3, 7)
+    n, since = pose_at(t)
+    pop = 1 + 0.07*math.sin(min(since/0.28,1)*math.pi) if since < 0.28 else 1.0
+    bob = 10*math.sin(2*math.pi*t/1.5); rot = 2.6*math.sin(2*math.pi*t/3.0)   # périodes qui divisent 15 s : la boucle ne saute pas
+    key = (n, round(pop, 3))
+    if key not in cache: cache[key] = chiche_img(n, pop)
+    ci = cache[key].rotate(rot, resample=Image.BICUBIC, expand=True)
+    cx = 205; base = PY0 + BZ + SH - 10
+    sh = Image.new('RGBA', (300, 60), (0,0,0,0)); ImageDraw.Draw(sh).ellipse((20,10,280,50), fill=(5,3,12,120))
+    sh = sh.filter(ImageFilter.GaussianBlur(10)); fr.alpha_composite(sh, (int(cx - 150), int(base + 8)))
+    fr.alpha_composite(ci, (int(cx - ci.width/2), int(base - ci.height + bob)))
+    if n == 'joie':
+        for i in range(5):
+            ph = (t*1.3 + i*0.2) % 1.0; a = math.sin(ph*math.pi)
+            sx = cx + 130*math.cos(i*1.25 + 0.4) ; sy = base - CHH*0.78 + 120*math.sin(i*1.25 + 0.4) - 40*ph
+            star(d, sx, sy, 10 + 12*a, (255,201,60,int(230*a)))
+    fr.convert('RGB').save(f'{OUT}/f{f:04d}.jpg', quality=93)
+print('images', NTOT, 'durée', NTOT/FPS)
