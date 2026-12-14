@@ -47,3 +47,12 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - Un petit cadeau à côté d'un grand : fond nuit, ruban corail, ombre corail (un cadeau corail sans ombre faisait dépareillé à côté d'un cadeau à ombre décalée).
 - `libre` prend ici deux zones au cadre 5 (le sondage et la hauteur du titre : un flocon restait à 38 px du « D »).
 - `export-s13.py` range les 3 PNG et la planche.
+
+## Ajout du 14 déc. 2026 (passage de 7 h 35) : couverture de l'ép. 6 (`vues-sc6.js`)
+- `sc6` : couverture de « Chiche que les enfants retrouvent l'étoile avant l'arrivée du Père Noël ? », fond corail (tableau `grille` de la ligne éditoriale et commande c6 ; le `fondGrille` de la fiche, nuit, vaut pour la vidéo). Copie de `sc5`.
+- **Titre sur 4 lignes** (13 mots, le plus long de la saison) : corps 94 px, `margin-top:82px`, le titre va de y 476 à 860 ; la pastille, la ligne de la série (y 986), la bulle et les personnages ne bougent pas. Ne pas descendre sous 94 px : en vignette de 270 px, le titre se lit encore, pas en dessous.
+- Un seul groupe de mots forts (« l'étoile », neige à ombre décalée nuit), comme `sc5`.
+- `libre:[[0,450,1080,520]]` : aucun flocon entre la pastille et la ligne de la série (deux points restaient sous le titre).
+- Faite avant la vidéo et avant la validation du script (filet de sécurité : épisode du lendemain sans couverture) ; le titre est celui de la saison validée le 8 déc.
+- Relecture neuve : 8 au plus bas (lisibilité en vignette, finition), rien à refaire.
+- `export-sc6.py` range `2026-12/chiche-que-ep6-couverture.jpg` et l'aperçu grille dans `apercu/2026-12/`.
