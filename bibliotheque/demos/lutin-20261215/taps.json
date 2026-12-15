@@ -1,0 +1,30 @@
+[
+ {
+  "seg": "C",
+  "frame": 15,
+  "x": 179,
+  "y": 497.6875,
+  "txt": "Secoue\u00a0!"
+ },
+ {
+  "seg": "F",
+  "frame": 46,
+  "x": 179,
+  "y": 439.78125,
+  "txt": "Margaux / Je tricote en \u00e9coutant des pod"
+ },
+ {
+  "seg": "F",
+  "frame": 76,
+  "x": 179,
+  "y": 607.4375,
+  "txt": "Valider mon suspect"
+ },
+ {
+  "seg": "C",
+  "frame": 176,
+  "x": 258.75,
+  "y": 91.75,
+  "txt": "Mon lutin secret (onglet, geste fait hors capture)"
+ }
+]
