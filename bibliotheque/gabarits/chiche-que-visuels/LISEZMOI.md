@@ -56,3 +56,13 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - Faite avant la vidéo et avant la validation du script (filet de sécurité : épisode du lendemain sans couverture) ; le titre est celui de la saison validée le 8 déc.
 - Relecture neuve : 8 au plus bas (lisibilité en vignette, finition), rien à refaire.
 - `export-sc6.py` range `2026-12/chiche-que-ep6-couverture.jpg` et l'aperçu grille dans `apercu/2026-12/`.
+
+## Ajout du 15 déc. 2026 (passage de 7 h 35) : stories du mar. 15 (`vues-s14.js`)
+- `s14-1` (corail, « À ton réveillon, qui ferait le meilleur voleur de cadeau ? », chiche défi et le paquet « ? »), `s14-3` (nuit, vraie capture du Chalet des secrets, zone du lien y 1 334 à 1 510), `s14-4` (corail, « Et le 24 ? », zone du sondage y 556 à 1 010, sapin, deux paquets, chiche qui pointe). Contenu `instagram-story-20261214-2030` (séquence recalée d'un jour). Zones sûres de la commande : 250 px en haut, 340 px en bas.
+- **La démo du Chalet n'a pas de `.tel`** : la page montre « la télé du salon » (`.tele-cadre` > `#ecran`) et l'écran du joueur (`#portable` > `#mobile`). Parcours : prénom, « Elle », « Recevoir mon personnage », « Servir l'entrée », « Lancer le vote de soupçon ». « Vote de soupçon n° 1 » est le titre de la télé (table des 8 invités) ; l'écran du joueur dit seulement « Vote de soupçon ». `capture-chalet-vote.js` refait la capture (`p.clock.fastForward` pour avancer : `runFor` par pas de 100 ms met plusieurs minutes sur cette page). `a/chalet-vote.png` = recadrage (42,112)-(1032,928) de la télé à ×3, affiché à 760 px de large : la pastille fait 25 px de haut, pas moins.
+- Ne pas rogner le haut de la capture au ras d'un prénom (« Sam » à 9 px du bord paraissait collé au cadre).
+- **Sur corail, en story** : mot fort en neige avec une ombre décalée courte (3 à 4 px) et un interlettrage à 0 ; à 5 ou 6 px avec l'interlettrage serré du titre, l'ombre bouche les blancs entre les lettres. Le `@` passe à 78 % d'opacité (`cptS(y)`), sinon son contraste tombe sous 3.
+- Pictos côte à côte : au moins 38 px entre deux objets, une ombre au sol sous chacun (le sapin en pot n'en a pas d'office), la rangée centrée sur 540 avec la mascotte.
+- `libre` prend une zone de plus autour des pictos et du halo : des flocons du fond s'y alignaient comme des points de suspension.
+- Relecture neuve à la grille fixe de 10 points : 6, 7 et 5 sur la première version, 8, 7 et 8 après correction, puis la dernière retouche demandée au cadre 3 (air au-dessus de « Sam »).
+- `export-s14.py` range les PNG (`python3 export-s14.py 1 3 4`) et la planche.
