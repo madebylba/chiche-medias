@@ -66,3 +66,11 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - `libre` prend une zone de plus autour des pictos et du halo : des flocons du fond s'y alignaient comme des points de suspension.
 - Relecture neuve à la grille fixe de 10 points : 6, 7 et 5 sur la première version, 8, 7 et 8 après correction, puis la dernière retouche demandée au cadre 3 (air au-dessus de « Sam »).
 - `export-s14.py` range les PNG (`python3 export-s14.py 1 3 4`) et la planche.
+
+## Ajout du 16 déc. 2026 (passage de 7 h 35) : couverture de l'ép. 7 (`vues-sc7.js`)
+- `sc7` : couverture de « Chiche que tes clients reviennent tout le mois ? », fond corail (`fondGrille` et `fondCouverture` de la fiche, commande c7). Copie de `sc5` : titre sur 3 lignes à 100 px, le mot fort (« reviennent ») seul sur sa ligne.
+- **Ombre du mot fort sur corail : 4 px 5 px et interlettrage à .03em.** À 5 px 6 px et .012em (réglage de `sc5` et `sc6`), l'ombre bouchait les « nn » et « en » de « reviennent » (relecture neuve : 7 sur la lisibilité en taille réelle). À reprendre pour tout mot fort riche en « n », « m », « e ».
+- **`graine` dans une vue** (`page.html`) : une vue peut fixer la graine de la neige de fond (`graine: 606`) au lieu de celle tirée de son id, quand les flocons tombent tous du même côté. Sans `graine`, rien ne change pour les autres vues.
+- `libre:[[0,450,1080,520],[300,200,480,80]]` : aucun flocon entre le haut du titre et la ligne de la série, ni juste au-dessus de la pastille (trois points alignés y faisaient un pointillé).
+- Faite avant la vidéo et avant la validation du script (filet de sécurité : épisode du lendemain sans couverture) ; le titre est celui de la saison validée le 8 déc.
+- `export-sc7.py` range `2026-12/chiche-que-ep7-couverture.jpg` et l'aperçu grille dans `apercu/2026-12/`.

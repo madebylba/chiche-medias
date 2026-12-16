@@ -1,6 +1,6 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head><body>
 <div class="cadre" id="cadre"><div id="fond"></div><div id="vue"></div></div>
-<script src="lib.js"></script><script src="vues.js"></script><script src="vues-m3.js"></script><script src="stories.js"></script><script src="vues-s12.js"></script><script src="vues-sc2.js"></script><script src="vues-sc4.js"></script><script src="vues-sc5.js"></script><script src="vues-sc6.js"></script><script src="vues-s13.js"></script><script src="vues-s14.js"></script>
+<script src="lib.js"></script><script src="vues.js"></script><script src="vues-m3.js"></script><script src="stories.js"></script><script src="vues-s12.js"></script><script src="vues-sc2.js"></script><script src="vues-sc4.js"></script><script src="vues-sc5.js"></script><script src="vues-sc6.js"></script><script src="vues-sc7.js"></script><script src="vues-s13.js"></script><script src="vues-s14.js"></script>
 <script>
 const id=new URLSearchParams(location.search).get('v')||'m1-1';
 const v=VUES[id](); const cadre=document.getElementById('cadre');
@@ -8,7 +8,7 @@ cadre.classList.add('f-'+v.f); if(v.story) cadre.classList.add('story');
 OMB = v.f==='corail'? N : C;
 const v2=VUES[id](); // redessine avec la bonne ombre
 const H=v.story?1920:1350;
-document.getElementById('fond').innerHTML=fondNeige(v.f,H,v.story?70:46,id.split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000+11);
+document.getElementById('fond').innerHTML=fondNeige(v.f,H,v.story?70:46,v.graine||(id.split('').reduce((a,c)=>a*31+c.charCodeAt(0),7)%100000+11));
 document.getElementById('vue').innerHTML=v2.html;
 window.__pret=false;
 window.addEventListener('load',()=>Promise.all(['800 100px "Bricolage Grotesque"','500 30px "DM Sans"','700 30px "DM Sans"'].map(f=>document.fonts.load(f))).then(()=>document.fonts.ready).then(async()=>{
