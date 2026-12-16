@@ -180,7 +180,7 @@ const MOTS=[["Mes", 0, 0.24], ["clients", 0.4, 0.56], ["de", 0.6, 0.64], ["Noël
 const W_=MOTS.map(([m,a,b])=>[m.replace(/'/g,'’'),a,b]);
 const PAGES=[[0,7],[8,13],[14,18],[19,25],[26,32],[33,36],[37,43],[44,49],[50,53],[54,60],[61,67],[68,72]];
 const CLES=new Set([3,7,9,13,15,18,25,30,32,36,38,43,46,49,51,55,60,63,70]);
-const FS=86, LH=100, MAXW=960;
+const FS=86, LH=100, MAXW=900;
 let LAYOUT=null;
 const SCENES=[[0,'nuit'],[6.20,'creme'],[9.00,'corail'],[14.50,'nuit'],[21.90,'creme'],[28.30,'corail'],[31.15,'nuit'],[39.20,'corail']];
 const FONDS={nuit:'#1E1633',corail:'#FF6B4A',creme:'#FBF5EC'};
@@ -235,6 +235,37 @@ const coche=(x,y,k)=> k<=0.01?'':`<g transform="translate(${x} ${y}) scale(${k})
 // téléphone vide (l'écran est rempli ensuite par la vraie capture du jeu, posée au montage)
 const TEL={x:700,y:930,w:470,h:860}; // écran : 440 × 800 centré
 function telephone(k,rot=0){ return carte(TEL.x,TEL.y,TEL.w,TEL.h,k,`<rect x="${-TEL.w/2}" y="${-TEL.h/2}" width="${TEL.w}" height="${TEL.h}" rx="56" fill="${NUIT}"/><rect x="-220" y="-400" width="440" height="800" rx="34" fill="#171126"/>`,NUIT,rot); }
+
+// ---------- le décor derrière l'avatar pendant les face cam : l'intérieur de la boutique, la grande vitrine sur la nuit qui neige
+function decorBoutique(t){ let o='';
+  // mur crème à fines rayures, plinthe corail
+  o+=`<rect width="1080" height="1920" fill="${CREME}"/>`; for(let x=-20;x<1100;x+=60) o+=`<rect x="${x}" y="0" width="22" height="1920" fill="#F3E9D8"/>`;
+  // la vitrine : ciel de nuit, neige qui tombe, lueurs de la rue
+  const X0=70,X1=1010,Y0=150,Y1=1180;
+  o+=`<rect x="${X0+14}" y="${Y0+16}" width="${X1-X0}" height="${Y1-Y0}" rx="26" fill="${NUIT}" opacity=".9"/>`;
+  o+=`<clipPath id="vit"><rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" rx="26"/></clipPath><g clip-path="url(#vit)"><rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" fill="${NUIT}"/><rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" fill="url(#lueur)"/>`;
+  // la rue d'en face : façades sombres, fenêtres allumées
+  const F=[[X0,820,180],[X0+180,760,200],[X0+380,840,170],[X0+550,780,210],[X0+760,830,200]];
+  F.forEach(([x,y,w],i)=>{ o+=`<rect x="${x}" y="${y}" width="${w-8}" height="${Y1-y}" fill="#2B2147"/>`; for(let r=0;r<3;r++) for(let q=0;q<2;q++){ const on=rnd(i*7+r*3+q)>0.35; o+=`<rect x="${x+28+q*(w/2-10)}" y="${y+40+r*90}" width="44" height="54" rx="6" fill="${on?'#FFC93C':'#3A3057'}" opacity="${on?0.55+0.1*Math.sin(t*2+i+r):1}"/>`; } });
+  for(let i=0;i<5;i++){ const x=X0+90+i*200; o+=`<circle cx="${x}" cy="1080" r="70" fill="#FFE7A8" opacity=".10"/><rect x="${x-4}" y="1010" width="8" height="170" fill="#3A3057"/><circle cx="${x}" cy="1006" r="14" fill="#FFE7A8" opacity=".9"/>`; }
+  for(let i=0;i<70;i++){ const x=X0+rnd(i+200)*(X1-X0), y=Y0+((rnd(i+300)*(Y1-Y0)) + t*(40+rnd(i+400)*50))%(Y1-Y0), r=2+rnd(i+500)*4; o+=`<circle cx="${x+Math.sin(t*1.5+i)*8}" cy="${y}" r="${r}" fill="#FFFFFF" opacity="${0.45+0.4*rnd(i+600)}"/>`; }
+  o+=`</g>`;
+  // cadre de la vitrine (bois corail) et croisillon
+  o+=`<rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" rx="26" fill="none" stroke="${NUIT}" stroke-width="34"/><rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" rx="26" fill="none" stroke="${CORAIL}" stroke-width="20"/>`;
+  o+=`<rect x="${(X0+X1)/2-9}" y="${Y0}" width="18" height="${Y1-Y0}" fill="${CORAIL}" stroke="${NUIT}" stroke-width="5" opacity=".0"/>`;
+  // guirlande en haut de la vitrine
+  o+=guirlande(X0+20,X1-20,Y0+18,t,30);
+  // rebord de la vitrine, avec neige, petit sapin et cadeaux
+  o+=`<rect x="${X0-30}" y="${Y1-6}" width="${X1-X0+60}" height="46" rx="10" fill="${CORAIL}" stroke="${NUIT}" stroke-width="7"/>`+neige(540,Y1-6,X1-X0+40);
+  // le comptoir derrière l'avatar
+  o+=`<rect x="0" y="1520" width="1080" height="400" fill="${CORAIL}"/><rect x="0" y="1520" width="1080" height="40" fill="#FF9A80" stroke="${NUIT}" stroke-width="7"/>`; for(let x=40;x<1080;x+=140) o+=`<rect x="${x}" y="1590" width="100" height="300" rx="10" fill="none" stroke="${NUIT}" stroke-width="5" opacity=".35"/>`;
+  // étagères sur les côtés, avec des produits
+  [[0,1240],[0,1390],[900,1240],[900,1390]].forEach(([x,y],i)=>{ o+=`<rect x="${x}" y="${y}" width="180" height="16" rx="4" fill="${NUIT}"/>`; });
+  o+=cadeau(70,1238,0.42,SOLEIL,CORAIL,-4)+bougie(150,1238,t,1)+`<g transform="translate(60 1388) scale(1.6)">${tasse(0,0)}</g>`+cadeau(130,1388,0.36,CORAIL,CREME,3);
+  o+=cadeau(1000,1238,0.42,CORAIL,CREME,4)+bougie(930,1238,t,2)+cadeau(990,1388,0.38,SOLEIL,CORAIL,-3)+`<g transform="translate(940 1388) scale(1.6)">${tasse(0,0)}</g>`;
+  o+=sapin(150,1120,1.05,t);
+  INK=CREME; ACC=CORAIL; OMBRE=CORAIL;
+  return o; }
 function enFaceCam(t){ return FC.some(([a,b])=>t>=a&&t<b); }
 function avatarFaceCam(t,t0){ if(MODE!=='poses') return ''; return avatar(AV_X,AV_Y,pop(t,t0,0.35),2,balance(t,0.6),AV_L,t); }
 window.FACECAM={FC,AV_X,AV_Y,AV_L,TEL};
@@ -242,11 +273,12 @@ window.renderFrame = async function(t){ TT=t;
   const si=sceneDe(t), [t0,nom]=SCENES[si];
   let o=DEFS;
   const u=seg(t,t0,t0+0.24);
-  if(si>0 && u<1){ o+=`<rect width="1080" height="1920" fill="${FONDS[SCENES[si-1][1]]}"/><clipPath id="cw"><circle cx="540" cy="960" r="${1150*(1-Math.pow(1-u,3))}"/></clipPath>`; o+=`<g clip-path="url(#cw)">${fond(nom,t)}</g>`; }
+  if(si>0 && u<1){ o+= (si-1===0||si-1===6) ? decorBoutique(t) : `<rect width="1080" height="1920" fill="${FONDS[SCENES[si-1][1]]}"/>`; o+=`<clipPath id="cw"><circle cx="540" cy="960" r="${1150*(1-Math.pow(1-u,3))}"/></clipPath>`; o+=`<g clip-path="url(#cw)">${fond(nom,t)}</g>`; }
   else o+=fond(nom,t);
 
   // 1. face cam : la question de la boutique, puis « En décembre, ils achètent un cadeau. »
   if (si===0){
+    o+=decorBoutique(t);
     o+=etiquette(250,700,pop(t,4.02,0.3),'DÉCEMBRE',CORAIL,BLANC,40);
     o+=cadeau(880,760,0.85*pop(t,5.56,0.32),SOLEIL,CORAIL,6);
     for(let i=0;i<8;i++){ const v=seg(t,5.62,6.15), a=i/8*Math.PI*2; if(v>0&&v<1) o+=`<circle cx="${876+Math.cos(a)*(70+v*90)}" cy="${680+Math.sin(a)*(70+v*80)}" r="${10*(1-v)+3}" fill="${i%2?SOLEIL:CREME}" opacity="${1-v}"/>`; }
@@ -304,6 +336,7 @@ window.renderFrame = async function(t){ TT=t;
   }
   // 7. face cam : l'appel entier, bouton MAQUETTE et la raison écrite dessous
   else if (si===6){
+    { const v=seg(t,31.15,31.39); const dec=decorBoutique(t); o+= v<1 ? `<clipPath id="cw2"><circle cx="540" cy="960" r="${1150*(1-Math.pow(1-v,3))}"/></clipPath><g clip-path="url(#cw2)">${dec}</g>` : dec; }
     const kb=pop(t,31.25); if(kb>0){ const v1=t>=31.28, v2=t>=31.84, v3=t>=32.40; const sb=v2&&t<32.30?1+Math.sin(seg(t,31.84,32.30)*Math.PI)*0.14:1; const rebond=t>32.4?1+Math.max(0,Math.sin((t-32.4)*5))*0.035:1;
       o+=`<g transform="translate(540 330) scale(${kb*rebond})"><rect x="-490" y="-70" width="980" height="140" rx="70" fill="${CORAIL}" transform="translate(10 10)"/><rect x="-490" y="-70" width="980" height="140" rx="70" fill="${CREME}" stroke="${NUIT}" stroke-width="7"/><text x="0" y="21" text-anchor="middle" font-family="${F1}" font-weight="800" font-size="60" fill="${NUIT}"><tspan opacity="${v1?1:0}">Écris </tspan><tspan fill="${CORAIL}" opacity="${v2?1:0}" font-size="${60*sb}">MAQUETTE</tspan><tspan opacity="${v3?1:0}"> en commentaire</tspan></text></g>`; }
     const l1=pop(t,33.55,0.3), l2=pop(t,35.42,0.3), l3=pop(t,37.15,0.3);

@@ -4,7 +4,9 @@ Test demandé par Ludmila le 16 déc. 2026 (version « hybride » choisie sur la
 
 ## Les deux vidéos (1080 × 1920, 30 i/s, 40,8 s, voix + bruitages, pas de musique)
 - `test-face-cam-hybride.mp4` : avatar qui parle (lip-sync) de 0 à 6,2 s et de 31,2 à 39,2 s.
-- `test-face-cam-100-poses.mp4` : la même vidéo avec la pose 2 (tasse) immobile à la place, pour comparer.
+- `test-face-cam-100-poses.mp4` : la même vidéo avec la pose 2 (tasse) immobile à la place, pour comparer (première version, sans le décor de boutique).
+
+**Choix de Ludmila (16 déc. 2026, 1 h 40) : la version hybride**, avec un décor derrière l'avatar quand il le faut (« vitrine, boutique, restaurant, café… un environnement »). Ici : `decorBoutique(t)` dans `motion.html`, l'intérieur d'une boutique (mur crème rayé, grande vitrine sur la rue de nuit qui neige, guirlande, étagères, comptoir corail), dessiné en code derrière les deux face cam. Les sous-titres et l'appel restent dans la vitrine (fond nuit) pour rester lisibles.
 
 ## Fabrication
 - Voix : clone « Ludmila - chiche! » (`azSSkq5Ipn3VozDHlYFP`, eleven_v4), 3 morceaux, une prise chacun (313 crédits) : accroche (`voix/hook.mp3`), milieu (`voix/milieu.mp3`), appel (`voix/cta.mp3`). Placés à 0 s, 9,00 s et 31,30 s (`mots.json`).
