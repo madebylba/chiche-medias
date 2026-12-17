@@ -83,3 +83,11 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - Zone du sondage sur nuit : deux lueurs superposées (lilas à 16 %, neige à 13 %), aucun éclat entre x 100 et x 980 à sa hauteur (`libre` élargi), titre remonté à `top:266px` pour laisser 70 px entre ses jambages et le sticker.
 - Relecture neuve à la grille fixe de 10 points : 8 au plus bas sur les trois cadres ; retouches de confort appliquées une fois (cadeau écarté du sapin, groupe recentré, ombre du mot fort sur neige à 3 px 4 px, mascotte du cadre 5 agrandie).
 - `export-s15.py` range les PNG (`python3 export-s15.py 1 4 5`) et la planche.
+
+## Ajout du 17 déc. 2026 (passage de 7 h 35) : couverture de l'ép. 8 (`vues-sc8.js`)
+- `sc8` : couverture de « Chiche que ta salle affiche complet le 31 ? », fond neige (`fondCouverture` de la fiche et commande c8 ; ven. 18 : carrousel corail à 12 h → ép. 8 neige à 18 h → reel nuit à 19 h 30). Copie de `sc4` : titre sur 3 lignes à 100 px, le groupe fort (« affiche complet ») seul sur sa ligne, en corail à ombre décalée nuit 4 px 5 px.
+- **Interlettrage du mot fort à .04em** : à .02em, le groupe « ffi » faisait masse (relecture neuve : 7).
+- **Le décor de `sc4` se recale sur le titre** : un point à moins de 100 px de la fin d'une ligne, sur sa ligne de base, se lit comme un point final ; un point devant le début d'une ligne fait puce. Ici, le point de droite monte à (1024, 590) et celui de gauche descend à (58, 748), à la hauteur de la 3e ligne, qui est courte.
+- Faite avant la vidéo et avant la validation du script (filet de sécurité : épisode du lendemain sans couverture) ; le titre est celui de la saison validée le 8 déc. Aucune boisson, aucun verre, aucun prix à l'image.
+- Relecture neuve à la grille fixe de 8 points : 7 au plus bas sur la première version (mot fort, un point du décor), les deux corrigés une fois.
+- `export-sc8.py` range `2026-12/chiche-que-ep8-couverture.jpg` et l'aperçu grille dans `apercu/2026-12/`.
