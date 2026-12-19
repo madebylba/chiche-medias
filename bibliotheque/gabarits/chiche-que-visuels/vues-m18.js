@@ -1,4 +1,5 @@
-// m18 · « Ton 31 va s'endormir avant minuit ? » · corail · carrousel du ven. 18 déc. 2026, 12 h (Meringue · studio).
+// m18 · « Le 31, on s'endort avant minuit ? » · corail · carrousel du 31 (prévu le ven. 18 déc. 2026, à reprogrammer) (Meringue · studio).
+// 19 déc. 2026 : titre de la vue 1 refait (remarque de Ludmila ; nouveau titre de Pistache, taches/pistache-20261219-0725-m18b). Avant : « Ton 31 va s'endormir avant minuit ? ». Vues 2 à 7 inchangées.
 // Textes mot pour mot de la commande de Pistache (taches/pistache-20261211-0135-m18, contenu instagram-20261218-1200). 7 vues JPEG 1080 × 1350.
 // Sans chiche ni avatar (pas d'étiquette IA). Aucune boisson, aucun verre, aucun prix, pas de capture de l'Horloge.
 let PLN=0;
@@ -69,7 +70,7 @@ const teteDort=(x,y,k=1,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot
   <path d="M -24 -66 Q -18 -100 14 -96 Q 30 -92 34 -74 L 24 -70 Q 4 -78 -24 -66 Z" fill="${N}" stroke="${N}" stroke-width="5" stroke-linejoin="round"/><rect x="-27" y="-72" width="52" height="13" rx="6.5" fill="#FFFFFF" stroke="${N}" stroke-width="4"/><circle cx="34" cy="-74" r="8" fill="#FFFFFF" stroke="${N}" stroke-width="4"/></g>`;
 Object.assign(VUES,{
 'm18-1':()=>({f:'corail',html:pied(1,7)+`<div class="col" style="top:122px"><span class="etq">5 signes du 31</span>
- <h1 class="t" style="font-size:122px;margin-top:44px;text-wrap:initial;word-spacing:.07em">Ton 31 va<br>s’endormir<br>avant ${FORTC('minuit')} ?</h1></div>
+ <h1 class="t" style="font-size:122px;margin-top:44px;text-wrap:initial;word-spacing:.07em">Le 31, on<br>s’endort<br>avant ${FORTC('minuit')} ?</h1></div>
  ${svg(carte(540,972,860,440,guirlande(-400,400,-198,18)+sol(440,134)+
    canape(-150,164,1.46,{inner:plaid(-58,44,150,130,{rot:-2,drape:4,pli:90,fl:10})+coussin(96,112,1,8)})+
    pendule(268,-28,116,23,50,{num:true,omb:C})+
