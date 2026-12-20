@@ -112,3 +112,10 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - **Sur nuit, gâteau et alliances se posent sans carte** : leurs aplats sont blancs et corail, ils tiennent seuls avec une ombre décalée corail. La carte blanche enneigée (utile pour un picto à aplat nuit, voir `s15-1`) concurrençait la zone du sondage et sa neige faisait un trait au-dessus.
 - Relecture neuve à la grille fixe de 8 points : 7 et 6 sur la première version, 8 et 8 après correction, puis les trois retouches de confort encore demandées (ombre de la mariée, lueur resserrée sur chiche, flammes blanches dans les deux cadres).
 - `export-s18.py` range les 2 PNG et la planche.
+
+## Ajout du 20 déc. 2026 (passage de 11 h 35) : stories du dim. 20 (`vues-s20.js`)
+- `s20-1` et `s20-4` : retouche de `s15-1` et `s15-5` pour la séquence `instagram-story-20261215-2030`, recalée du mer. 16 au dim. 20. Le cadre 1 perd « Hier soir, une question : » ; le cadre 4 (ancien 5) perd « Les réponses demain soir ». Le cadre de l'étoile (`s15-4`) ne change pas.
+- `s20-1` : le titre seul passe de 110 à 122 px (876 px de large, 102 px de marge), haut à y 368 ; le groupe du bas (chiche, carte, éclats, lueur) descend de 44 px, le compte à y 1 530. Trois réglages en tête du fichier : `S20T`, `S20F`, `S20D`.
+- **Même graine de neige que la vue d'origine** (`graine:` dans la vue, calculée comme dans `page.html` sur l'ancien id) : `s20-4` sort identique à `s15-5` au pixel, sauf la ligne retirée.
+- Dans la carte de `s20-1`, le sapin recule à x -58 et le cadeau avance à x 106 : à -50 et 100, la pointe basse du sapin touchait le couvercle du cadeau (relecture neuve à la grille fixe de 8 points : 7, corrigé une fois).
+- `export-s20.py` range `…-1b.png`, `…-5b.png` et la planche `apercu/2026-12/instagram-story-20261215-2030-planche-b.jpg` (1b, étoile, 5b). Les anciennes images restent en ligne sous leur nom.
