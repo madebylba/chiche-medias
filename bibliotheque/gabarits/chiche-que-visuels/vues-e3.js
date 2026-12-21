@@ -11,7 +11,7 @@ function bulles(x,y,k=1,o={}){
     <path d="${q}" fill="${f}" stroke="${N}" stroke-width="8" stroke-linejoin="round"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h*.36}" fill="${f}" stroke="${N}" stroke-width="8"/>
     <path d="${cote<0? `M ${-w/2+62} ${h/2-4} L ${-w/2+106} ${h/2-4}` : `M ${w/2-62} ${h/2-4} L ${w/2-106} ${h/2-4}`}" stroke="${f}" stroke-width="9"/>`; };
   return `<g transform="translate(${x} ${y}) scale(${k})">
-  <g transform="translate(-112 -56) rotate(-4)">${b(330,196,N,-1,C)}${[-76,0,76].map(a=>`<circle cx="${a}" cy="0" r="19" fill="${W}"/>`).join('')}</g>
+  <g transform="translate(-112 -56) rotate(-4)">${b(330,196,o.f1||N,-1,C)}${[-76,0,76].map(a=>`<circle cx="${a}" cy="0" r="19" fill="${o.f1?N:W}"/>`).join('')}</g>
   <g transform="translate(128 78) rotate(3)">${b(300,180,C,1,N)}<path d="M -74 -22 L 74 -22 M -74 22 L 30 22" stroke="${W}" stroke-width="17" stroke-linecap="round"/></g></g>`; }
 // visage posé sur un bonhomme (même repère) : 'neutre', 'bas' (regarde son téléphone), 'rire'
 function visage(x,y,c,k,type,dx=0,bonnet=false){ const enc=c===N?W:N; const dy=bonnet?8:0;
@@ -30,8 +30,8 @@ function photoSouvenir(x,y,k=1,rot=0,o={}){ const om=o.omb||OMB;
   ${eclat(-52,-66,9,'#FFF3D6')}${eclat(54,-70,7,'#FFF3D6')}${eclat(4,-76,6,C)}</g>
   <path d="M -40 80 Q -20 68 0 80 T 40 80" fill="none" stroke="${C}" stroke-width="6" stroke-linecap="round"/></g>`; }
 // confettis plats (rubans et points), graine fixe
-function confettis(x,y,w,h,n,g0){ let g=g0; const r=()=>(g=(g*16807)%2147483647)/2147483647; let o='';
-  for(let i=0;i<n;i++){ const a=x-w/2+r()*w, b=y-h/2+r()*h, t=r(), c=[C,N,C,W][i%4], rot=r()*180;
+function confettis(x,y,w,h,n,g0,pal){ let g=g0; const r=()=>(g=(g*16807)%2147483647)/2147483647; let o='';
+  for(let i=0;i<n;i++){ const a=x-w/2+r()*w, b=y-h/2+r()*h, t=r(), c=(pal||[C,N,C,W])[i%4], rot=r()*180;
     o+= t<.5? `<rect x="-11" y="-4.5" width="22" height="9" rx="4.5" fill="${c}" ${c===W?`stroke="${N}" stroke-width="3"`:''} transform="translate(${a.toFixed(0)} ${b.toFixed(0)}) rotate(${rot.toFixed(0)})"/>` : `<circle cx="${a.toFixed(0)}" cy="${b.toFixed(0)}" r="${(5+r()*4).toFixed(1)}" fill="${c}" ${c===W?`stroke="${N}" stroke-width="3"`:''}/>`; }
   return o; }
 

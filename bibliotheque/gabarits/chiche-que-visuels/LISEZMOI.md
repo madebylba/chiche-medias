@@ -139,3 +139,14 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - QR code à plat, 240 px dans une carte de 312 px, testé sur l'image rendue (`a/qr-sapin.png` → https://sapin.playwithchiche.com).
 - Relecture neuve : 8, 7, 6, 6,5 et 7,5 sur la première version ; corrigé une fois (QR à plat et agrandi, téléphone en portrait, cloisons entre les invités et un invité de dos, titre de la vue 4 sur un seul corps, polaroïd décollé des bords, flocons retirés autour des textes).
 - `export-e3.py` range les 5 JPEG et la planche.
+
+## Ajout du 21 déc. 2026 (passage de 11 h 35) : stories à la une Marques, Événements, Démos (`vues-su.js`)
+- Contenu `instagram-story-20261223-2030`, commande u23. Ids : `suc-marques`, `suc-evenements`, `suc-demos` (couvertures : seule l'icône du centre compte), `sum-1` à `sum-6` (Marques, corail ; `sum-5` = le fond de la vidéo), `sue-1` à `sue-6` (Événements, nuit ; le cadre 5 est une vidéo), `sud-1` à `sud-7` (Démos, crème). Zones sûres : rien d'important au-dessus de 250 px ni sous 1 580 px.
+- Aides : `titreU` (titre et sous-titre), `telU` (téléphone en portrait, encoche au choix, écran rogné par `h` et `img`), `teleU` (la télé du salon), `zoneLien(y)` (la zone vide du sticker LIEN, 700 × 176, avec une lueur), `mentionU`, `boutonU`, `telGrand` et `jouer` (téléphone en picto avec le triangle « jouer »), `qrPicto` (un QR dessiné, pour une icône seulement), `badge` (soirée d'entreprise). Les pictos de boutique viennent de `vues-e2.js`, les invités de `vues-e3.js`, le gâteau et la mariée de `vues-s18.js`.
+- **Sur nuit, une bulle nuit disparaît** : `bulles(x,y,k,{f1:CR})` remplit la première bulle en crème (points nuit). Les confettis prennent une palette sans nuit : `confettis(x,y,l,h,n,graine,[C,CR,C,W])`.
+- **La lueur se dessine avant le texte** (elle délavait la 2e ligne des sous-titres des Démos).
+- **Zone du sticker LIEN** (Démos 2 à 5) : y 1 296 à 1 472 (1 330 à 1 506 pour le Chalet) ; la carte de la capture et son ombre s'arrêtent 30 px au moins au-dessus ; aucun flocon sur toute la largeur à cette hauteur.
+- Captures : `a/sapin-brille.png` (la fin du Sapin, rognée du bas de l'en-tête à « Le sapin brille ! » : les petites lignes du dessous ne se lisaient pas et portaient la neige du jeu), `a/lutin-tirage.png` (recadrage de `s13-4`), `a/etoile-accueil.png`, `a/chalet-vote.png`. Jamais la Lettre, la Roue ni l'Horloge.
+- Le triangle « jouer » se pose à 70 % et 4 px à gauche : plus grand, sa pointe touchait le bord de l'écran.
+- Relecture neuve à la grille fixe : 8 visuels sous 8 sur la première version (pictos qui se touchent, bulle nuit sur nuit, zone du lien trop courte au Chalet, lueur sur le texte) ; corrigé une fois.
+- `export-su.py <dossier des vidéos>` range les 20 PNG, les 2 vidéos et 4 planches. Vidéo du cadre 5 de Marques : `bibliotheque/demos/cadeau-20261221/`.
