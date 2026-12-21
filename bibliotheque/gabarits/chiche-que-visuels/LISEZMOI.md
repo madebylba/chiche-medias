@@ -129,3 +129,13 @@ Stories : rien dans les 230 px du haut ni sous 1 440 px ; `libre: [x, y, l, h]` 
 - Un objet accroché au mur reste à 25 px au moins au-dessus de la ligne de sol ; un objet posé a son ombre au sol. Deux objets voisins : soit 25 px d'air, soit un vrai chevauchement.
 - Relecture neuve : 7, 6, 5, 6, 7 sur la première version ; corrigé une fois (téléphones, QR à plat, calendrier décollé du sol, sapins posés, flocons « point final » retirés par `libre`, titre de la vue 5 desserré, mention à 26 px).
 - `export-e2.py` range les 5 JPEG et la planche.
+
+## Ajout du 21 déc. 2026 (passage de 11 h 35) : carrousel épinglé n° 3 « Vos invités se parlent. » (`vues-e3.js`)
+- `e3-1` à `e3-5` : 5 vues neige, sans chiche ni avatar, contenu `instagram-20261223-1230`. Nouveaux pictos : `bulles` (deux bulles de dialogue, ombre corail sous la bulle nuit et ombre nuit sous la bulle corail), `visage` et `perso` (un bonhomme avec un visage : `neutre`, `bas` qui regarde son téléphone, `rire`, ou `dos` sans visage), `petitTel`, `cloison`, `photoSouvenir` (polaroïd), `confettis` (graine fixe). Le gâteau vient de `vues-s18.js`. Aucun verre, aucune boisson.
+- **Un visage sous un bonnet** : les yeux descendent de 8 px (le bandeau du bonnet les cachait) et la pastille qui masque le reflet du crâne ne se dessine pas (elle se posait sur le bandeau blanc comme une tache).
+- **Mot fort corail sur neige : ombre proportionnelle au corps** (`FORTN` : .036em .046em). À 4 px 5 px fixes, elle empâtait les lignes sous 90 px (relecture neuve).
+- **Espace entre les mots** : `word-spacing:.07em` sur les titres ; l'interlettrage serré du gabarit fermait « Vos invités ».
+- **La capture du Sapin** : `a/sapin-accueil-21dec.png` = l'accueil de sapin.playwithchiche.com (`.tel`, 358 px ×3, `reducedMotion:'reduce'`, prénom « Léa »), rogné juste après « Rejoindre le direct », avec une bande d'état de 40 px ajoutée en haut pour loger l'encoche de `tel2` sans cacher l'en-tête du jeu. La démo du Sapin n'a pas d'écran « équipes » : c'est l'accueil (« Ensemble, faisons briller le grand sapin ») qui illustre la vue 3.
+- QR code à plat, 240 px dans une carte de 312 px, testé sur l'image rendue (`a/qr-sapin.png` → https://sapin.playwithchiche.com).
+- Relecture neuve : 8, 7, 6, 6,5 et 7,5 sur la première version ; corrigé une fois (QR à plat et agrandi, téléphone en portrait, cloisons entre les invités et un invité de dos, titre de la vue 4 sur un seul corps, polaroïd décollé des bords, flocons retirés autour des textes).
+- `export-e3.py` range les 5 JPEG et la planche.
